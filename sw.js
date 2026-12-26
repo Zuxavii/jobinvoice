@@ -1,5 +1,5 @@
 /* JobInvoice service worker — offline cache */
-const CACHE = "ji-v24";
+const CACHE = "ji-v25";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e => {
