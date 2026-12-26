@@ -49,7 +49,8 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   button:active{transform:scale(.98)}
 
   /* ---------- header / nav ---------- */
-  header.top{display:flex; align-items:center; justify-content:space-between; padding:14px 0 12px}
+  header.top{display:flex; align-items:center; gap:10px; padding:14px 0 12px}
+  header.top .hacts{margin-left:auto}
   .brand{display:flex; align-items:center; gap:11px; font-weight:800; font-size:1.22rem; letter-spacing:-.02em; min-width:0}
   a.brand{color:inherit; text-decoration:none}
   a.brand:hover{opacity:.85}
@@ -66,9 +67,10 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   .brand small{display:block; font-weight:400; font-size:.72rem; color:var(--muted); letter-spacing:0}
   @media (max-width:560px){ .brand small{display:none} }
   @media (max-width:600px){
-    /* two-tier header: name on its own row, utility icons wrapped below */
+    /* two-tier header: name + Settings on row 1, utility icons below */
     header.top{flex-wrap:wrap; row-gap:10px}
-    header.top .hacts{width:100%; justify-content:flex-end}
+    header.top .hacts{order:3; width:100%; justify-content:flex-end}
+    #btnSettings{order:2; margin-left:auto}
   }
   nav.tabs{
     display:flex; gap:6px; background:var(--panel); border:1px solid var(--line);
@@ -378,8 +380,8 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       </span>
       <button class="btn small hdrbtn" id="themeBtn" title="Switch light/dark" aria-label="Switch light/dark">☀️</button>
       <button class="btn small hdrbtn" id="installBtn" onclick="doInstall()" title="Install app" aria-label="Install app">📲</button>
-      <button class="btn small" id="btnSettings" data-i18n="settings">⚙ Settings</button>
     </span>
+    <button class="btn small" id="btnSettings" data-i18n="settings">⚙ Settings</button>
   </header>
 
   <nav class="tabs">
@@ -877,7 +879,7 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSION = "1.35";
+const VERSION = "1.36";
 /* email sending lives on the Netlify function (subdomain), so it keeps working
    even though the static app is hosted on GitHub Pages */
 const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
