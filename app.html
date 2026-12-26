@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JobInvoice — invoicing made simple</title>
 <meta name="description" content="JobInvoice — dead-simple invoicing for anyone. Create, send and chase invoices in seconds. Free, no account.">
 <meta property="og:title" content="JobInvoice">
@@ -66,12 +66,31 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   }
   .brand small{display:block; font-weight:400; font-size:.72rem; color:var(--muted); letter-spacing:0}
   @media (max-width:560px){ .brand small{display:none} }
+  nav.bottomnav{display:none} /* mobile-only bottom tab bar */
   @media (max-width:600px){
-    /* two-tier header: name + Settings on row 1, utility icons below */
-    header.top{flex-wrap:wrap; row-gap:10px}
-    header.top .hacts{order:3; width:100%; justify-content:flex-end}
-    #btnSettings{order:2; margin-left:auto}
+    /* app feel: slim one-row header + bottom tab bar instead of top pills */
+    .hdrop{display:none}
+    #btnSettings .txt{display:none}
+    #btnSettings{padding:10px 13px}
+    nav.tabs{display:none}
+    nav.bottomnav{
+      display:flex; position:fixed; left:0; right:0; bottom:0; z-index:45;
+      background:var(--panel); border-top:1px solid var(--line);
+      padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+      box-shadow:0 -6px 20px rgba(0,0,0,.25);
+    }
+    nav.bottomnav button{
+      flex:1; background:none; border:0; color:var(--muted);
+      display:flex; flex-direction:column; align-items:center; gap:3px;
+      font-size:.64rem; font-weight:700; padding:5px 2px; min-height:48px;
+    }
+    nav.bottomnav button .bi{font-size:1.3rem; line-height:1.15}
+    nav.bottomnav button.on{color:var(--accent)}
     .hdrbtn{min-height:44px}
+    .fab{bottom:calc(78px + env(safe-area-inset-bottom))}
+    .toast{bottom:calc(128px + env(safe-area-inset-bottom))}
+    #tutBar{bottom:calc(78px + env(safe-area-inset-bottom))}
+    .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
   }
   nav.tabs{
     display:flex; gap:6px; background:var(--panel); border:1px solid var(--line);
@@ -85,6 +104,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#161616;
     box-shadow:0 3px 10px rgba(255,150,20,.3);
   }
+
 
   /* ---------- cards & stats ---------- */
   .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px}
@@ -280,7 +300,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   .doc .doc-credit a{color:#a8adb5; text-decoration:none}
   @media print{
     body{background:#fff}
-    header.top,nav.tabs,.btnrow,.no-print{display:none !important}
+    header.top,nav.tabs,nav.bottomnav,.btnrow,.no-print{display:none !important}
     .wrap{padding:0; max-width:none}
     .doc{border-radius:0; border-top:0; box-shadow:none; padding:10px 4px; margin:0}
     .inv,.panel,.cards{display:none}
@@ -382,7 +402,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       <button class="btn small hdrbtn" id="themeBtn" title="Switch light/dark" aria-label="Switch light/dark">☀️</button>
       <button class="btn small hdrbtn" id="installBtn" onclick="doInstall()" title="Install app" aria-label="Install app">📲</button>
     </span>
-    <button class="btn small" id="btnSettings" data-i18n="settings">⚙ Settings</button>
+    <button class="btn small" id="btnSettings"><span class="ico">⚙</span><span class="txt" data-i18n="settings">Settings</span></button>
   </header>
 
   <nav class="tabs">
@@ -390,6 +410,13 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     <button data-view="invoices" data-i18n="navInv">Invoices</button>
     <button data-view="costs" data-i18n="navCosts">Costs</button>
     <button data-view="customers" data-i18n="navCust">Customers</button>
+  </nav>
+
+  <nav class="bottomnav" aria-label="Main">
+    <button data-view="dash" class="on"><span class="bi">📊</span><span data-i18n="navDash">Dashboard</span></button>
+    <button data-view="invoices"><span class="bi">🧾</span><span data-i18n="navInv">Invoices</span></button>
+    <button data-view="costs"><span class="bi">💷</span><span data-i18n="navCosts">Costs</span></button>
+    <button data-view="customers"><span class="bi">👥</span><span data-i18n="navCust">Customers</span></button>
   </nav>
 
   <!-- ============ DASHBOARD ============ -->
@@ -577,6 +604,13 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
           <button class="btn small" onclick="cloudSyncNow()" data-i18n="accSyncNow">⟳ Sync now</button>
           <button class="btn small" onclick="cloudSignOut()" data-i18n="accSignOut">Sign out</button>
         </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="langTitle">Language & currency</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+        <div><label data-i18n="langLbl">Language</label><select id="setLang" onchange="setLang(this.value)"></select></div>
+        <div><label data-i18n="curLbl">Currency</label><select id="setCur" onchange="setCur(this.value)"></select></div>
       </div>
     </div>
     <div class="panel">
@@ -880,7 +914,7 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSION = "1.37";
+const VERSION = "1.38";
 /* email sending lives on the Netlify function (subdomain), so it keeps working
    even though the static app is hosted on GitHub Pages */
 const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
@@ -933,7 +967,7 @@ db.currency = CURRENCIES[db.currency] ? db.currency : "GBP";
 /* ---------- i18n ---------- */
 const LANGS = {
 en:{
-  bizDefault:"Your business", settings:"⚙ Settings", navDash:"Dashboard", navInv:"Invoices",
+  bizDefault:"Your business", settings:"Settings", langTitle:"Language & currency", langLbl:"Language", curLbl:"Currency", navDash:"Dashboard", navInv:"Invoices",
   outstanding:"Outstanding", overdue:"Overdue", paidMonth:"Paid this month",
   needsChasing:"Needs chasing", recent:"Recent", newInv:"+ New invoice",
   owedTitle:"You're owed", overNothing:"Nothing overdue", overSome:"{m} overdue", waiting:"Waiting to be paid", recentlyPaid:"Recently paid", chaseBtn:"Chase", markPaid:"Mark paid", paidQuick:"Marked as paid ✓",
@@ -1037,7 +1071,7 @@ en:{
   linePh:"e.g. Fix leaking pipe — bathroom"
 },
 uk:{
-  bizDefault:"Ваша фірма", settings:"⚙ Налаштування", navDash:"Панель", navInv:"Рахунки",
+  bizDefault:"Ваша фірма", settings:"Налаштування", langTitle:"Мова та валюта", langLbl:"Мова", curLbl:"Валюта", navDash:"Панель", navInv:"Рахунки",
   outstanding:"Очікує оплати", overdue:"Прострочено", paidMonth:"Оплачено цього місяця",
   needsChasing:"Потребують нагадування", recent:"Останні", newInv:"+ Новий рахунок",
   owedTitle:"Вам винні", overNothing:"Нічого прострочено", overSome:"прострочено {m}", waiting:"Очікують оплати", recentlyPaid:"Нещодавно оплачені", chaseBtn:"Нагадати", markPaid:"Оплачено", paidQuick:"Позначено як оплачене ✓",
@@ -1141,7 +1175,7 @@ uk:{
   linePh:"напр. Усунути витік труби — ванна"
 },
 pl:{
-  bizDefault:"Twoja firma", settings:"⚙ Ustawienia", navDash:"Pulpit", navInv:"Faktury",
+  bizDefault:"Twoja firma", settings:"Ustawienia", langTitle:"Język i waluta", langLbl:"Język", curLbl:"Waluta", navDash:"Pulpit", navInv:"Faktury",
   outstanding:"Do zapłaty", overdue:"Zaległe", paidMonth:"Opłacone w tym miesiącu",
   needsChasing:"Do przypomnienia", recent:"Ostatnie", newInv:"+ Nowa faktura",
   owedTitle:"Masz należności", overNothing:"Nic nie przeterminowane", overSome:"{m} zaległe", waiting:"Oczekuje na zapłatę", recentlyPaid:"Ostatnio zapłacone", chaseBtn:"Przypomnij", markPaid:"Zapłacone", paidQuick:"Oznaczono jako zapłacone ✓",
@@ -1285,6 +1319,12 @@ function buildLangMenu(){
   $("langMenu").innerHTML = LANG_ORDER.map(k=>'<button data-lang="'+k+'">'+FLAG_SVG[k]+'<span>'+LANG_NAMES[k]+'</span></button>').join("");
   $("langMenu").querySelectorAll("button").forEach(b=>b.onclick=()=>{ setLang(b.dataset.lang); closeDrops(); });
 }
+function buildLangCurSelects(){
+  const L=$("setLang"), C=$("setCur"); if(!L||!C) return;
+  L.innerHTML = LANG_ORDER.map(k=>'<option value="'+k+'">'+LANG_NAMES[k]+'</option>').join("");
+  C.innerHTML = CUR_ORDER.map(k=>'<option value="'+k+'">'+CUR_NAMES[k]+' ('+CURRENCIES[k]+')</option>').join("");
+  L.value = db.lang; C.value = db.currency;
+}
 function buildCurMenu(){
   $("curMenu").innerHTML = CUR_ORDER.map(k=>'<button data-cur="'+k+'"><span style="width:20px;text-align:center;font-weight:700">'+CURRENCIES[k]+'</span><span>'+CUR_NAMES[k]+'</span></button>').join("");
   $("curMenu").querySelectorAll("button").forEach(b=>b.onclick=()=>{ setCur(b.dataset.cur); closeDrops(); });
@@ -1301,6 +1341,7 @@ function wireDrop(btnId, dropId){
 function setLang(v){
   db.lang = (v==="uk"||v==="pl") ? v : "en";
   try{ save(); }catch(e){}
+  const L=$("setLang"); if(L) L.value=db.lang;
   applyLang(); fillSettings(); renderDash(); renderAll();
   if(curDocId && $("view-doc").classList.contains("on")) openDoc(curDocId);
   if($("view-customers").classList.contains("on")) renderCustomers();
@@ -1311,6 +1352,7 @@ function setCur(v){
   if(!CURRENCIES[v]) return;
   db.currency = v;
   try{ save(); }catch(e){}
+  const C=$("setCur"); if(C) C.value=v;
   applyLang(); fillSettings(); renderDash(); renderAll(); renderEditor();
   if(curDocId && $("view-doc").classList.contains("on")) openDoc(curDocId);
   if($("view-customers").classList.contains("on")) renderCustomers();
@@ -1353,7 +1395,7 @@ function go(view){
   }
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
   $("view-"+view).classList.add("on");
-  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on", b.dataset.view===view));
+  document.querySelectorAll("nav.tabs button, nav.bottomnav button").forEach(b=>b.classList.toggle("on", b.dataset.view===view));
   $("fab").style.display = (view==="dash"||view==="invoices") ? "" : "none";
   if(view==="dash") renderDash();
   if(view==="invoices") renderAll();
@@ -1478,7 +1520,7 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Escape" && $("rcptModal").classList.contains("on")) closeRcpt();
   if(e.key==="Escape" && $("installModal").classList.contains("on")) closeInstall();
 });
-document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("nav.tabs button, nav.bottomnav button").forEach(b=>b.onclick=()=>{
   const v = b.dataset.view;
   if((v==="dash"||v==="invoices") && !db.settings.biz){ showSetupModal(); return; }
   go(v);
@@ -2903,7 +2945,7 @@ $("themeBtn").onclick = ()=>{ db.theme = db.theme==="light" ? "dark" : "light"; 
 applyTheme();
 applyLang();
 fillSettings();
-buildLangMenu(); buildCurMenu();
+buildLangMenu(); buildCurMenu(); buildLangCurSelects();
 updateLangBtn(); updateCurBtn();
 wireDrop("langBtn","langDrop");
 wireDrop("curBtn","curDrop");
