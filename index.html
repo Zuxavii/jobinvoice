@@ -2209,7 +2209,10 @@ let curDocId = null;
 function buildChaseMsg(inv, st){
   const tot = money(invSub(inv) + (inv.vat? invSub(inv)*0.2 : 0));
   const days = st==="overdue" ? Math.floor((new Date(today()) - new Date(inv.due))/864e5) : 0;
-  const firstName = (inv.cust||"").split(/\s+/).filter(w=>!/^(mr|mrs|ms|miss|dr)\.?$/i.test(w))[0] || (inv.cust||"there").split(/\s+/)[0];
+  const nm = (inv.cust||"").split(/\s+/).filter(w=>w && !/^(mr|mrs|ms|miss|dr|mx)\.?$/i.test(w));
+  let firstName = nm[0] || "";
+  if(firstName.length<=2 && nm[1]) firstName += " "+nm[1]; /* "Mrs K Patel" → "K Patel", not a lone initial */
+  if(!firstName) firstName = (inv.cust||"there").split(/\s+/)[0];
   const partial = invPartPaid(inv);
   const amtTxt = partial ? `${money(invBalance(inv))} (${money(invPaidSum(inv))} paid so far)` : tot;
   return st==="overdue"
