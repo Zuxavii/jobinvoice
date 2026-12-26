@@ -807,6 +807,9 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 "use strict";
 const $ = id => document.getElementById(id);
 const VERSION = "1.25";
+/* email sending lives on the Netlify function (subdomain), so it keeps working
+   even though the static app is hosted on GitHub Pages */
+const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
 const CURRENCIES = {GBP:"£", EUR:"€", USD:"$", PLN:"zł", UAH:"₴"};
 const curSym = () => CURRENCIES[db.currency] || "£";
 const money = n => curSym() + (Math.round((+n||0)*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1855,6 +1858,7 @@ function saveInvoice(send){
     status: send ? "sent" : "draft"
   };
   const existing = db.invoices.findIndex(i=>i.id===inv.id);
+  const isNew = existing < 0;
   if(existing>=0){
     const old = db.invoices[existing];
     if(old.payments && old.payments.length) inv.payments = old.payments;
@@ -1871,6 +1875,7 @@ function saveInvoice(send){
   }
   save(); openDoc(inv.id);
   if(send){ openSendModal(inv.id); } else toast(t("saved"));
+  if(isNew) setTimeout(jiBackupNudge, 900);
 }
 function invoiceEmailBody(inv){
   const s = db.settings, sub = invSub(inv), tot = inv.vat ? sub*1.2 : sub;
@@ -2293,7 +2298,7 @@ async function sendInvoiceServer(inv, bodyOverride){
       const {doc, fname} = invoicePDF(inv);
       const b64 = doc.output("datauristring").split(",")[1];
       toast(t("emailSendingToast"));
-      const r = await fetch("/.netlify/functions/send-invoice", {
+      const r = await fetch(JI_SEND_URL, {
         method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({to:inv.custEmail, subject:subject, text:bodyText, pdf:b64, filename:fname})
       });
@@ -2493,7 +2498,8 @@ function jiAccountState(u){
       else go("dash");
     }
   } else {
-    if(gate) gate.style.display = "";
+    /* value-first: never wall a first-time visitor with a sign-in screen.
+       The gate is offered after their first invoice is saved (jiBackupNudge). */
   }
 }
 function jiClearErr(){
@@ -2579,6 +2585,25 @@ function jiSkipLogin(){
   const gate = $("loginGate");
   if(gate) gate.style.display = "none";
 }
+/* value-first backup nudge: shown ONCE, right after the first invoice is saved */
+function jiBackupNudge(){
+  if(db.nudgeDone) return;
+  db.nudgeDone = 1; save();
+  try{ if(window.JICloud && JICloud.signedIn()) return; }catch(e){}
+  if($("jiNudge")) return;
+  const d = document.createElement("div");
+  d.id = "jiNudge";
+  d.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:grid;place-items:center;padding:20px";
+  d.innerHTML = `<div style="max-width:340px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)">
+    <div style="font-size:1.15rem;font-weight:800;margin-bottom:8px">Invoice saved ✓</div>
+    <div class="hint" style="margin-bottom:16px">It only lives in this browser for now — if the phone is lost, wiped or upgraded, it's gone. A free account backs it up to the cloud so it follows you to any device. Takes about 20 seconds.</div>
+    <button class="btn primary" style="width:100%;margin-bottom:8px" onclick="jiNudgeBackup()">Back it up — free</button>
+    <button class="rm" style="width:100%;font-size:.8rem;padding:6px 0" onclick="jiNudgeClose()">Not now</button>
+  </div>`;
+  document.body.appendChild(d);
+}
+function jiNudgeClose(){ const d = $("jiNudge"); if(d) d.remove(); }
+function jiNudgeBackup(){ jiNudgeClose(); const g = $("loginGate"); if(g) g.style.display = ""; }
 /* ---------- login polish: eye toggle, caps lock, offline hint ---------- */
 function jiEye(id, btn){
   const el = $(id);
