@@ -843,7 +843,7 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSION = "1.30";
+const VERSION = "1.31";
 /* email sending lives on the Netlify function (subdomain), so it keeps working
    even though the static app is hosted on GitHub Pages */
 const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
@@ -2830,7 +2830,14 @@ try{ save(); }catch(e){}          /* persists trialStart on first ever visit */
 if(ANNUAL_URL){ const ab = $("payBtnAnnual"); if(ab){ ab.href = ANNUAL_URL; ab.style.display = "block"; } }
 checkPaywall();
 setInterval(checkPaywall, 60000); /* catches trial ending while the app is left open */
-if(!db.settings.biz && !db.invoices.length && !db.tourDone){ jiMaybeTour(); }
+/* Landing "Start"/"Open the app" buttons pass ?tour=1: force the guided
+   walkthrough (details -> first invoice) even if details were filled before */
+const wantTour = new URLSearchParams(location.search).get("tour") === "1";
+if(wantTour && !db.invoices.length){
+  history.replaceState(null, "", location.pathname);
+  fillSettings(); go("settings"); showTut("setup");
+}
+else if(!db.settings.biz && !db.invoices.length && !db.tourDone){ jiMaybeTour(); }
 else if(!db.settings.biz){ fillSettings(); go("settings"); toast(t("welcome")); }
 else go("dash");
 </script>
