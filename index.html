@@ -588,6 +588,13 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostn
       <div class="hint" style="text-align:center; margin-top:14px" id="verTag">JobInvoice v1.1</div>
     </div>
     <div class="panel">
+      <h3 data-i18n="wipeTitle">Erase all data</h3>
+      <div class="hint" data-i18n="wipeHint">This permanently deletes all invoices, costs, customers and settings from this browser. Download a backup first if you might want them later.</div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn" style="border-color:#e5484d;color:#e5484d" onclick="openWipe()" data-i18n="wipeBtn">🗑 Erase everything on this device</button>
+      </div>
+    </div>
+    <div class="panel">
       <h3 data-i18n="installTitle">📲 Install app</h3>
       <div class="btnrow" style="margin-top:4px">
         <button class="btn primary" onclick="doInstall()" data-i18n="installBtn">Install JobInvoice</button>
@@ -606,6 +613,17 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostn
     <b data-i18n="almostThere">Almost there!</b>
     <p data-i18n="setupP">Add your business details first — they show at the top of every invoice you send.</p>
     <button class="btn primary" id="setupGo" data-i18n="setupGo">Set up now</button>
+  </div>
+</div>
+<div class="modal" id="wipeModal">
+  <div class="modal-card">
+    <div class="micon">⚠️</div>
+    <b data-i18n="wipeQ">Erase everything?</b>
+    <p data-i18n="wipeP">All invoices, costs, customers and settings in this browser will be permanently deleted. This can't be undone. If you have an account you'll also be signed out, so the cloud won't bring the data back.</p>
+    <div class="btnrow">
+      <button class="btn" onclick="document.getElementById('wipeModal').classList.remove('on')" data-i18n="wipeNo">Cancel</button>
+      <button class="btn" style="background:#e5484d;border-color:#e5484d;color:#fff" onclick="jiWipe()" data-i18n="wipeYes">Yes, erase everything</button>
+    </div>
   </div>
 </div>
 <div class="modal" id="payModal">
@@ -899,6 +917,7 @@ en:{
   phone:"Phone", email:"Email", addr:"Address", sortCode:"Sort code", accNo:"Account number",
   bankHint:"Shown on invoices and chase messages as “Payment by bank transfer”.", save:"Save",
   backup:"Backup", dlBackup:"⬇ Download backup", ulBackup:"⬆ Restore backup",
+  wipeTitle:"Erase all data", wipeHint:"This permanently deletes all invoices, costs, customers and settings from this browser. Download a backup first if you might want them later.", wipeBtn:"🗑 Erase everything on this device", wipeQ:"Erase everything?", wipeP:"All invoices, costs, customers and settings in this browser will be permanently deleted. This can't be undone. If you have an account you'll also be signed out, so the cloud won't bring the data back.", wipeNo:"Cancel", wipeYes:"Yes, erase everything",
   backupHint:"Invoices save automatically in this browser. Sign in above for automatic cloud backup, or download a backup file below before clearing browser data or switching device.",
   almostThere:"Almost there!", setupP:"Add your business details first — they show at the top of every invoice you send.", setupGo:"Set up now",
   trialEnded:"Free trial ended",
@@ -997,6 +1016,7 @@ uk:{
   phone:"Телефон", email:"Email", addr:"Адреса", sortCode:"Sort code", accNo:"Номер рахунку",
   bankHint:"Показується в рахунках та нагадуваннях як “Payment by bank transfer”.", save:"Зберегти",
   backup:"Резервна копія", dlBackup:"⬇ Завантажити копію", ulBackup:"⬆ Відновити з копії",
+  wipeTitle:"Видалити всі дані", wipeHint:"Це назавжди видалить усі рахунки, витрати, клієнтів і налаштування з цього браузера. Спершу завантажте резервну копію, якщо вони можуть знадобитися.", wipeBtn:"🗑 Стерти все на цьому пристрої", wipeQ:"Стерти все?", wipeP:"Усі рахунки, витрати, клієнти й налаштування в цьому браузері буде назавжди видалено. Цю дію не можна скасувати. Якщо у вас є акаунт, ви також вийдете з нього, щоб хмара не повернула дані.", wipeNo:"Скасувати", wipeYes:"Так, стерти все",
   backupHint:"Рахунки автоматично зберігаються в цьому браузері. Увійдіть в акаунт вище для хмарної копії, або завантажте файл нижче перед очищенням даних або зміною пристрою.",
   almostThere:"Майже готово!", setupP:"Спочатку додайте дані фірми — вони показуються зверху кожного рахунку.", setupGo:"Налаштувати зараз",
   trialEnded:"Безкоштовний період закінчився",
@@ -1095,6 +1115,7 @@ pl:{
   phone:"Telefon", email:"E-mail", addr:"Adres", sortCode:"Sort code", accNo:"Numer konta",
   bankHint:"Wyświetlane na fakturach i przypomnieniach jako “Payment by bank transfer”.", save:"Zapisz",
   backup:"Kopia zapasowa", dlBackup:"⬇ Pobierz kopię", ulBackup:"⬆ Przywróć kopię",
+  wipeTitle:"Wymaż wszystkie dane", wipeHint:"Trwale usunie wszystkie faktury, koszty, klientów i ustawienia z tej przeglądarki. Pobierz najpierw kopię zapasową, jeśli mogą się jeszcze przydać.", wipeBtn:"🗑 Wymaż wszystko na tym urządzeniu", wipeQ:"Wymazać wszystko?", wipeP:"Wszystkie faktury, koszty, klienci i ustawienia w tej przeglądarce zostaną trwale usunięte. Tej operacji nie można cofnąć. Jeśli masz konto, zostaniesz też wylogowany, aby chmura nie przywróciła danych.", wipeNo:"Anuluj", wipeYes:"Tak, wymaż wszystko",
   backupHint:"Faktury zapisują się automatycznie w tej przeglądarce. Zaloguj się powyżej, aby tworzyć kopie w chmurze, lub pobierz plik poniżej przed wyczyszczeniem danych lub zmianą urządzenia.",
   almostThere:"Prawie gotowe!", setupP:"Najpierw dodaj dane firmy — pojawią się na górze każdej faktury.", setupGo:"Skonfiguruj teraz",
   trialEnded:"Okres próbny zakończony",
@@ -2713,6 +2734,12 @@ function cloudSignUp(){
   JICloud.signUp(e,p).catch(jiAuthFail);
 }
 function cloudSignOut(){ if(window.JICloud) JICloud.signOut().catch(()=>{}); }
+function openWipe(){ $("wipeModal").classList.add("on"); }
+function jiWipe(){
+  $("wipeModal").classList.remove("on");
+  const done=()=>{ try{ localStorage.removeItem("jobpaid"); }catch(e){} location.reload(); };
+  if(window.JICloud){ JICloud.signOut().then(done).catch(done); } else { done(); }
+}
 function cloudSyncNow(){
   if(!window.JICloud) return;
   JICloud.syncNow().then(()=>toast(t("cloudSaved"))).catch(()=>toast(t("errAuth")));
