@@ -306,6 +306,17 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   .modal-card .micon{font-size:2rem; margin-bottom:10px}
   .modal-card b{display:block; font-size:1.15rem; margin-bottom:8px; letter-spacing:-.01em}
   .modal-card p{font-size:.9rem; color:var(--muted); margin-bottom:18px}
+  /* guided tour pop-up (setup phase) — the field being filled pops up with the coach */
+  #tourPop{z-index:260}
+  #tourPop .modal-card{max-width:440px; text-align:left; max-height:86vh; overflow:auto; padding:20px}
+  #tourPop .tp-head{display:flex; gap:12px; align-items:flex-start}
+  #tourPop .tp-ico{font-size:1.6rem; line-height:1.25; flex-shrink:0}
+  #tourPop b{margin-bottom:2px}
+  #tourPop p{margin:6px 0 12px; color:var(--muted); font-size:.88rem}
+  #tpHost{min-height:8px}
+  #tpHost label{display:block; font-size:.8rem; color:var(--muted); margin:10px 0 6px}
+  .tp-foot{display:flex; gap:8px; align-items:center; margin-top:16px}
+  .tp-foot .sp{flex:1}
 
   .hint{font-size:.8rem; color:var(--muted); margin-top:9px; line-height:1.45}
   .view{display:none} .view.on{display:block}
@@ -319,7 +330,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
 
   /* ---------- first-invoice step-by-step coach ---------- */
   #tutBar{
-    position:fixed; left:50%; transform:translateX(-50%); bottom:12px; z-index:140;
+    position:fixed; left:50%; transform:translateX(-50%); bottom:12px; z-index:250;
     width:min(620px, calc(100% - 20px)); background:var(--panel); border:1px solid var(--line);
     border-radius:14px; box-shadow:0 10px 34px rgba(0,0,0,.45); padding:12px 14px;
     display:flex; gap:11px; align-items:center; flex-wrap:wrap;
@@ -620,6 +631,25 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     <button class="btn primary" id="setupGo" data-i18n="setupGo">Set up now</button>
   </div>
 </div>
+<div class="modal" id="tourPop">
+  <div class="modal-card">
+    <div class="tp-head">
+      <span class="tp-ico" id="tpIcon">🏪</span>
+      <div style="min-width:0">
+        <b id="tpTitle"></b>
+        <span class="tut-badge" id="tpBadge" style="display:inline-block; margin-top:6px"></span>
+      </div>
+    </div>
+    <p id="tpBody"></p>
+    <div id="tpHost"></div>
+    <div class="tp-foot">
+      <button class="btn small" id="tpBack" onclick="tutPrevStep()">← Back</button>
+      <span class="sp"></span>
+      <button class="btn small" onclick="tutSkip()" data-i18n="tutSkip">Skip</button>
+      <button class="btn small primary" id="tpNext" onclick="tutNextStep()">Next →</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="wipeModal">
   <div class="modal-card">
     <div class="micon">⚠️</div>
@@ -843,7 +873,7 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSION = "1.31";
+const VERSION = "1.32";
 /* email sending lives on the Netlify function (subdomain), so it keeps working
    even though the static app is hosted on GitHub Pages */
 const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
@@ -1670,37 +1700,83 @@ const TUT_STEPS = [
 let tutStep = 0;
 let tutPhase = "inv";
 const TUT_SETUP = [
-  { i:"🏪", t:"tutU1t", b:"tutU1b", sel:"#sBiz" },
-  { i:"📞", t:"tutU2t", b:"tutU2b", sel:"#sPhone" },
-  { i:"🏦", t:"tutU3t", b:"tutU3b", sel:"#sSort" },
-  { i:"💾", t:"tutU4t", b:"tutU4b", sel:"#setSaveBtn" },
+  { i:"🏪", t:"tutU1t", b:"tutU1b", host:"#sBiz" },
+  { i:"📞", t:"tutU2t", b:"tutU2b", host:"#sPhone" },
+  { i:"🏦", t:"tutU3t", b:"tutU3b", host:"#sSort", host2:"#sAcc" },
+  { i:"💾", t:"tutU4t", b:"tutU4b", host:null },
 ];
 const tutSteps = () => tutPhase === "setup" ? TUT_SETUP : TUT_STEPS;
-function showTut(phase){ tutPhase = phase || "inv"; tutStep = 0; renderTut(); $("tutBar").style.display = "flex"; }
+function showTut(phase){ tutPhase = phase || "inv"; tutStep = 0; renderTut(); }
 function tutHl(sel){
   document.querySelectorAll(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
   if(!sel) return;
   const el = document.querySelector(sel);
   if(el){ el.classList.add("tut-hl"); el.scrollIntoView({block:"center", behavior:"smooth"}); }
 }
+/* Setup phase: the actual input (label + field) is lifted out of the Settings
+   form into the centred pop-up card, then put back when the step changes.
+   Invoice phase: bottom coach bar, as before. */
+let tpSaved = null;
+function tutPopOut(sel, sel2){
+  tutPopIn();
+  const host = $("tpHost");
+  const nodes = [];
+  const take = (s)=>{
+    if(!s) return;
+    const f = document.querySelector(s);
+    if(!f) return;
+    const lab = (f.previousElementSibling && f.previousElementSibling.tagName === "LABEL") ? f.previousElementSibling : null;
+    if(lab){ nodes.push(lab); host.appendChild(lab); }
+    nodes.push(f); host.appendChild(f);
+    f.classList.add("tut-hl");
+  };
+  const first = document.querySelector(sel);
+  const parent = first ? first.parentNode : null, next = first ? first.nextSibling : null;
+  take(sel);
+  if(sel2) take(sel2);
+  if(parent) tpSaved = { parent: parent, next: next, nodes: nodes };
+}
+function tutPopIn(){
+  if(!tpSaved) return;
+  const host = $("tpHost");
+  host.querySelectorAll(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
+  tpSaved.nodes.forEach(n=>{ tpSaved.parent.insertBefore(n, tpSaved.next); });
+  tpSaved = null;
+}
 function renderTut(){
   const S = tutSteps(), s = S[tutStep];
+  if(tutPhase === "setup"){
+    $("tutBar").style.display = "none";
+    $("tourPop").classList.add("on");
+    $("tpIcon").textContent = s.i;
+    $("tpBadge").textContent = (tutStep+1)+" / "+S.length;
+    $("tpTitle").textContent = t(s.t);
+    $("tpBody").textContent = t(s.b);
+    $("tpBack").style.display = tutStep > 0 ? "" : "none";
+    $("tpNext").textContent = tutStep < S.length-1 ? t("tutNext") : t("tutDone");
+    tutPopOut(s.host, s.host2);
+    if(s.host){ const f = document.querySelector(s.host); if(f) setTimeout(()=>f.focus({preventScroll:true}), 60); }
+    return;
+  }
+  tutPopIn();
+  $("tourPop").classList.remove("on");
+  $("tutBar").style.display = "flex";
   $("tutIcon").textContent = s.i;
   $("tutBadge").textContent = (tutStep+1)+" / "+S.length;
   $("tutTitle").textContent = t(s.t);
   $("tutBody").textContent = t(s.b);
   $("tutBackBtn").style.display = tutStep > 0 ? "" : "none";
-  $("tutNext").textContent = tutStep < S.length-1 ? t("tutNext") : (tutPhase==="setup" ? t("tutDone") : t("tutGot"));
+  $("tutNext").textContent = t("tutGot");
   tutHl(s.sel);
 }
 function tutPrevStep(){ if(tutStep > 0){ tutStep--; renderTut(); } }
 function tutNextStep(){
   const S = tutSteps();
   if(tutStep < S.length-1){ tutStep++; renderTut(); return; }
-  if(tutPhase === "setup"){ jiSetupFinish(); return; }
+  if(tutPhase === "setup"){ tutPopIn(); $("tourPop").classList.remove("on"); jiSetupFinish(); return; }
   tutFinish();
 }
-function tutFinish(){ db.tutSeen = true; db.tourDone = true; save(); $("tutBar").style.display = "none"; tutHl(null); }
+function tutFinish(){ tutPopIn(); $("tourPop").classList.remove("on"); db.tutSeen = true; db.tourDone = true; save(); $("tutBar").style.display = "none"; tutHl(null); }
 function tutSkip(){ tutFinish(); }
 /* ---------- guided first run ----------
    New users get the coach bar on the real Settings form (setup phase),
