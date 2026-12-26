@@ -2,7 +2,7 @@
   "name": "JobInvoice — Invoicing for Tradespeople",
   "short_name": "JobInvoice",
   "description": "Create, send and chase invoices in seconds. Works offline, on your phone.",
-  "start_url": ".",
+  "start_url": "./app.html",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",

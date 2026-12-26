@@ -1,6 +1,6 @@
 /* JobInvoice service worker — offline cache */
-const CACHE = "ji-v26";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+const CACHE = "ji-v27";
+const ASSETS = ["./", "./index.html", "./app.html", "./tutorial.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(err => console.warn("JobInvoice SW: install cache failed", err)));
@@ -26,10 +26,10 @@ self.addEventListener("fetch", e => {
     e.respondWith(
       fetch(req)
         .then(res => {
-          if(res.ok){ const cp = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", cp)); }
+          if(res.ok){ const cp = res.clone(); caches.open(CACHE).then(c => c.put(req.url, cp)); }
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match(req.url).then(hit => hit || caches.match("./app.html")))
     );
     return;
   }
