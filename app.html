@@ -574,7 +574,8 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       <label data-i18n="accNo">Account number</label><input id="sAcc" inputmode="numeric" placeholder="12345678" maxlength="10">
       <div class="hint" data-i18n="bankHint">Shown on invoices and chase messages as “Payment by bank transfer”.</div>
       <div class="btnrow">
-        <button class="btn primary" onclick="saveSettings()" data-i18n="save">Save</button>
+        <button class="btn primary" id="setSaveBtn" onclick="saveSettings()" data-i18n="save">Save</button>
+        <button class="btn" onclick="jiReplayTour()" data-i18n="tutReplay">Show the tour again</button>
       </div>
     </div>
     <div class="panel">
@@ -840,7 +841,7 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSION = "1.28";
+const VERSION = "1.29";
 /* email sending lives on the Netlify function (subdomain), so it keeps working
    even though the static app is hosted on GitHub Pages */
 const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
@@ -949,6 +950,11 @@ en:{
   tutS4t:"How much?", tutS4b:"Type the price — the total adds up live as you go.",
   tutS5t:"Payment details", tutS5b:"Your bank details are already filled in from Settings — leave them or tweak.",
   tutS6t:"Send it", tutS6b:"Tap 📤 Send — WhatsApp, text or email, all pre-filled. That's the whole app!",
+  tutU1t:"Your name on it", tutU1b:"Trading name or your own — it goes at the top of every invoice. Type it in the glowing box.",
+  tutU2t:"Phone & email", tutU2b:"Optional, but customers like having them. Or skip and add them later in Settings.",
+  tutU3t:"Bank details = QR pay", tutU3b:"Sort code + account number let customers scan a QR on the invoice and pay you straight into your account. Optional.",
+  tutU4t:"Save, then invoice", tutU4b:"Press Save — then we'll write your first invoice together, on the real form.",
+  tutReplay:"Show the tour again", needBiz:"Add your business name first",
   tutGot:"Got it ✓",
   tut2t:"Who's it for?", tut2b:"Type the customer's name. Add their phone and email if you want to send the invoice to them.",
   tut3t:"The work", tut3b:"One line per job — description, quantity and price. The total adds up for you. Tick VAT only if you're VAT-registered.",
@@ -1048,6 +1054,11 @@ uk:{
   tutS4t:"Скільки?", tutS4b:"Введіть ціну — сума рахується наживо.",
   tutS5t:"Реквізити", tutS5b:"Банківські реквізити вже заповнені з налаштувань — залиш або зміни.",
   tutS6t:"Надіслати", tutS6b:"Натисни 📤 Send — WhatsApp, SMS чи email, усе вже заповнено. Це все!",
+  tutU1t:"Ваша назва", tutU1b:"Фірмове ім'я чи власне — воно буде зверху кожного інвойса. Введіть у підсвіченому полі.",
+  tutU2t:"Телефон і пошта", tutU2b:"Необов'язково, але клієнтам зручно. Або пропустіть — додасте пізніше в налаштуваннях.",
+  tutU3t:"Реквізити = QR-оплата", tutU3b:"Sort code і номер рахунку: клієнт сканує QR на інвойсі й одразу переказує гроші вам. Необов'язково.",
+  tutU4t:"Зберегти — і до інвойса", tutU4b:"Натисніть «Зберегти» — і разом складемо перший інвойс на справжній формі.",
+  tutReplay:"Показати тур ще раз", needBiz:"Спочатку вкажіть назву бізнесу",
   tutGot:"Зрозуміло ✓",
   tut2t:"Кому рахунок?", tut2b:"Введіть ім'я клієнта. Додайте його телефон і email, якщо хочете надіслати йому рахунок.",
   tut3t:"Роботи", tut3b:"Один рядок на кожну роботу — опис, кількість і ціна. Сума підрахується сама. Ставте ПДВ лише якщо ви платник ПДВ.",
@@ -1147,6 +1158,11 @@ pl:{
   tutS4t:"Ile?", tutS4b:"Wpisz cenę — suma liczy się na żywo.",
   tutS5t:"Dane do płatności", tutS5b:"Dane bankowe są już wypełnione z ustawień — zostaw lub zmień.",
   tutS6t:"Wyślij", tutS6b:"Naciśnij 📤 Send — WhatsApp, SMS lub e-mail, wszystko wypełnione. To cała aplikacja!",
+  tutU1t:"Twoja nazwa", tutU1b:"Nazwa firmy lub własna — trafia na górę każdej faktury. Wpisz w podświetlonym polu.",
+  tutU2t:"Telefon i e-mail", tutU2b:"Opcjonalne, ale klientom wygodnie. Albo pomiń — dodasz później w ustawieniach.",
+  tutU3t:"Dane bankowe = QR", tutU3b:"Sort code i numer konta: klient skanuje QR na fakturze i przelewa pieniądze od razu. Opcjonalnie.",
+  tutU4t:"Zapisz i do faktury", tutU4b:"Naciśnij Zapisz — razem wystawimy pierwszą fakturę, na prawdziwym formularzu.",
+  tutReplay:"Pokaż tour jeszcze raz", needBiz:"Najpierw dodaj nazwę firmy",
   tutGot:"Jasne ✓",
   tut2t:"Dla kogo?", tut2b:"Wpisz imię klienta. Dodaj telefon i e-mail, jeśli chcesz wysłać mu fakturę.",
   tut3t:"Prace", tut3b:"Jeden wiersz na każdą pracę — opis, ilość i cena. Suma policzy się sama. Zaznacz VAT tylko jeśli jesteś vatowcem.",
@@ -1650,7 +1666,15 @@ const TUT_STEPS = [
   { i:"📤", t:"tutS6t", b:"tutS6b", sel:"#fSend" },
 ];
 let tutStep = 0;
-function showTut(){ tutStep = 0; renderTut(); $("tutBar").style.display = "flex"; }
+let tutPhase = "inv";
+const TUT_SETUP = [
+  { i:"🏪", t:"tutU1t", b:"tutU1b", sel:"#sBiz" },
+  { i:"📞", t:"tutU2t", b:"tutU2b", sel:"#sPhone" },
+  { i:"🏦", t:"tutU3t", b:"tutU3b", sel:"#sSort" },
+  { i:"💾", t:"tutU4t", b:"tutU4b", sel:"#setSaveBtn" },
+];
+const tutSteps = () => tutPhase === "setup" ? TUT_SETUP : TUT_STEPS;
+function showTut(phase){ tutPhase = phase || "inv"; tutStep = 0; renderTut(); $("tutBar").style.display = "flex"; }
 function tutHl(sel){
   document.querySelectorAll(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
   if(!sel) return;
@@ -1658,22 +1682,43 @@ function tutHl(sel){
   if(el){ el.classList.add("tut-hl"); el.scrollIntoView({block:"center", behavior:"smooth"}); }
 }
 function renderTut(){
-  const s = TUT_STEPS[tutStep];
+  const S = tutSteps(), s = S[tutStep];
   $("tutIcon").textContent = s.i;
-  $("tutBadge").textContent = (tutStep+1)+" / "+TUT_STEPS.length;
+  $("tutBadge").textContent = (tutStep+1)+" / "+S.length;
   $("tutTitle").textContent = t(s.t);
   $("tutBody").textContent = t(s.b);
   $("tutBackBtn").style.display = tutStep > 0 ? "" : "none";
-  $("tutNext").textContent = tutStep < TUT_STEPS.length-1 ? t("tutNext") : t("tutGot");
+  $("tutNext").textContent = tutStep < S.length-1 ? t("tutNext") : (tutPhase==="setup" ? t("tutDone") : t("tutGot"));
   tutHl(s.sel);
 }
 function tutPrevStep(){ if(tutStep > 0){ tutStep--; renderTut(); } }
 function tutNextStep(){
-  if(tutStep < TUT_STEPS.length-1){ tutStep++; renderTut(); }
-  else tutFinish();
+  const S = tutSteps();
+  if(tutStep < S.length-1){ tutStep++; renderTut(); return; }
+  if(tutPhase === "setup"){ jiSetupFinish(); return; }
+  tutFinish();
 }
-function tutFinish(){ db.tutSeen = true; save(); $("tutBar").style.display = "none"; tutHl(null); }
+function tutFinish(){ db.tutSeen = true; db.tourDone = true; save(); $("tutBar").style.display = "none"; tutHl(null); }
 function tutSkip(){ tutFinish(); }
+/* ---------- guided first run ----------
+   New users get the coach bar on the real Settings form (setup phase),
+   then it hands over to the invoice coach on the real invoice editor. */
+function jiMaybeTour(){
+  if(db.settings.biz || db.invoices.length || db.tourDone) return;
+  fillSettings(); go("settings"); showTut("setup");
+}
+function jiSetupFinish(){
+  const biz = $("sBiz");
+  if(!biz.value.trim()){ biz.classList.add("err"); biz.focus(); toast(t("needBiz")); tutHl("#sBiz"); return; }
+  saveSettings();
+  newInvoice();
+  showTut("inv");
+}
+function jiReplayTour(){
+  db.tutSeen = false; db.tourDone = false; save();
+  $("tutBar").style.display = "none";
+  fillSettings(); go("settings"); showTut("setup");
+}
 function renderCosts(){
   const all = (db.expenses||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const ym = (today()||"").slice(0,7);
@@ -2568,7 +2613,7 @@ function jiAccountState(u){
   if(u){
     if(gate && gate.style.display !== "none"){
       gate.style.display = "none";
-      if(!db.settings.biz){ fillSettings(); go("settings"); toast(t("welcome")); }
+      if(!db.settings.biz){ fillSettings(); go("settings"); toast(t("welcome")); jiMaybeTour(); }
       else go("dash");
     }
   } else {
@@ -2658,6 +2703,7 @@ function fpSend(){
 function jiSkipLogin(){
   const gate = $("loginGate");
   if(gate) gate.style.display = "none";
+  jiMaybeTour();
 }
 /* value-first backup nudge: shown ONCE, right after the first invoice is saved */
 function jiBackupNudge(){
@@ -2782,7 +2828,8 @@ try{ save(); }catch(e){}          /* persists trialStart on first ever visit */
 if(ANNUAL_URL){ const ab = $("payBtnAnnual"); if(ab){ ab.href = ANNUAL_URL; ab.style.display = "block"; } }
 checkPaywall();
 setInterval(checkPaywall, 60000); /* catches trial ending while the app is left open */
-if(!db.settings.biz){ fillSettings(); go("settings"); toast(t("welcome")); }
+if(!db.settings.biz && !db.invoices.length && !db.tourDone){ jiMaybeTour(); }
+else if(!db.settings.biz){ fillSettings(); go("settings"); toast(t("welcome")); }
 else go("dash");
 </script>
 

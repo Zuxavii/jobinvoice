@@ -1,6 +1,6 @@
 /* JobInvoice service worker — offline cache */
-const CACHE = "ji-v27";
-const ASSETS = ["./", "./index.html", "./app.html", "./tutorial.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+const CACHE = "ji-v28";
+const ASSETS = ["./", "./index.html", "./app.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(err => console.warn("JobInvoice SW: install cache failed", err)));
