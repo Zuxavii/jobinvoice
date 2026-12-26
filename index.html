@@ -312,6 +312,16 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostn
     box-shadow:0 8px 24px rgba(0,0,0,.4);
   }
 
+  /* ---------- first-invoice step-by-step coach ---------- */
+  #tutBar{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:12px; z-index:140;
+    width:min(620px, calc(100% - 20px)); background:var(--panel); border:1px solid var(--line);
+    border-radius:14px; box-shadow:0 10px 34px rgba(0,0,0,.45); padding:12px 14px;
+    display:flex; gap:11px; align-items:center; flex-wrap:wrap;
+  }
+  #tutBar .tut-badge{background:var(--accent); color:#141414; font-weight:800; font-size:.7rem; border-radius:999px; padding:3px 8px; white-space:nowrap}
+  .tut-hl{outline:3px solid var(--accent)!important; outline-offset:2px; box-shadow:0 0 0 6px rgba(255,176,32,.22)!important}
+
   /* ---------- light mode ---------- */
   :root.light{
     --bg:#f3f5f8; --panel:#ffffff; --panel2:#edf0f4; --line:rgba(16,24,40,.12);
@@ -478,7 +488,7 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostn
       <input id="fPayUrl" placeholder="https://buy.stripe.com/… or PayPal.me/you" inputmode="url">
       <div class="hint" data-i18n="payLinkHint">Paste a Stripe/PayPal payment link for this job — the PDF gets a QR code customers can scan to pay.</div>
       <div class="btnrow">
-        <button class="btn primary" onclick="saveInvoice(true)" data-i18n="sendInv">📤 Send</button>
+        <button class="btn primary" id="fSend" onclick="saveInvoice(true)" data-i18n="sendInv">📤 Send</button>
         <button class="btn" onclick="saveInvoice(false)" data-i18n="saveDraftBtn">📝 Save as draft</button>
         <button class="btn" onclick="go('dash')" data-i18n="cancel">Cancel</button>
       </div>
@@ -661,14 +671,16 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostn
     <div id="monthList" style="margin-top:10px; max-height:55vh; overflow:auto"></div>
   </div>
 </div>
-<div class="modal" id="tutModal" style="z-index:150">
-  <div class="modal-card">
-    <div class="micon" id="tutIcon">👋</div>
-    <b id="tutTitle"></b>
-    <p id="tutBody" style="white-space:pre-line"></p>
-    <div id="tutDots" style="margin-bottom:16px"></div>
-    <button class="btn primary" id="tutNext" onclick="tutNextStep()" style="width:100%">Next →</button>
-    <button class="btn" onclick="tutSkip()" style="width:100%; margin-top:8px" data-i18n="tutSkip">Skip</button>
+<div id="tutBar" style="display:none">
+  <span id="tutIcon" style="font-size:1.35rem; flex-shrink:0">👋</span>
+  <div style="flex:1; min-width:180px">
+    <div style="display:flex; align-items:center; gap:8px"><span id="tutBadge" class="tut-badge">1 / 6</span><b id="tutTitle" style="font-size:.95rem"></b></div>
+    <p id="tutBody" style="margin:3px 0 0; font-size:.82rem; color:var(--muted); white-space:pre-line"></p>
+  </div>
+  <div style="display:flex; gap:6px; flex-shrink:0">
+    <button class="btn small" id="tutBackBtn" onclick="tutPrevStep()" style="display:none" aria-label="Back">←</button>
+    <button class="btn small primary" id="tutNext" onclick="tutNextStep()">Next →</button>
+    <button class="btn small" onclick="tutSkip()" data-i18n="tutSkip">Skip</button>
   </div>
 </div>
 <div class="modal" id="expModal">
@@ -908,6 +920,13 @@ en:{
   sendTitle:"Send invoice", sendEm:"✉ Email", sendWa:"💬 WhatsApp", sendSms:"💬 Text message", sendHint:"Everything's filled in for you — just press send.", sendToast:"Opened — just press send in your messaging app.",
   histHint:"Tap a month to see its invoices",
   tut1t:"Welcome to your first invoice", tut1b:"It takes about a minute. I'll show you around — just tap Next.",
+  tutS1t:"Who's it for?", tutS1b:"Type the customer's name in the glowing box.",
+  tutS2t:"Their phone", tutS2b:"Add a phone or email now — later you'll chase and send invoices from here.",
+  tutS3t:"What did you do?", tutS3b:"One line is enough, e.g. Rewire kitchen sockets.",
+  tutS4t:"How much?", tutS4b:"Type the price — the total adds up live as you go.",
+  tutS5t:"Payment details", tutS5b:"Your bank details are already filled in from Settings — leave them or tweak.",
+  tutS6t:"Send it", tutS6b:"Tap 📤 Send — WhatsApp, text or email, all pre-filled. That's the whole app!",
+  tutGot:"Got it ✓",
   tut2t:"Who's it for?", tut2b:"Type the customer's name. Add their phone and email if you want to send the invoice to them.",
   tut3t:"The work", tut3b:"One line per job — description, quantity and price. The total adds up for you. Tick VAT only if you're VAT-registered.",
   tut4t:"Send or save", tut4b:"📤 Send opens email, WhatsApp or a text — all filled in for you. Or save as a draft. When the money lands, tap Mark paid — done.",
@@ -999,6 +1018,13 @@ uk:{
   sendTitle:"Надіслати рахунок", sendEm:"✉ Email", sendWa:"💬 WhatsApp", sendSms:"💬 SMS-повідомлення", sendHint:"Усе вже заповнено — просто натисніть «Надіслати».", sendToast:"Відкрито — просто натисніть «Надіслати» у застосунку.",
   histHint:"Торкніться місяця, щоб побачити його рахунки",
   tut1t:"Ваш перший рахунок", tut1b:"Це займе близько хвилини. Я покажу, як це працює — просто натискайте «Далі».",
+  tutS1t:"Кому виставити?", tutS1b:"Введіть ім'я клієнта у підсвіченому полі.",
+  tutS2t:"Його телефон", tutS2b:"Додайте телефон або email — пізніше звідси надсилатимете й нагадуватимете.",
+  tutS3t:"Що зробили?", tutS3b:"Достатньо одного рядка, напр. «Переробити розетки в кухні».",
+  tutS4t:"Скільки?", tutS4b:"Введіть ціну — сума рахується наживо.",
+  tutS5t:"Реквізити", tutS5b:"Банківські реквізити вже заповнені з налаштувань — залиш або зміни.",
+  tutS6t:"Надіслати", tutS6b:"Натисни 📤 Send — WhatsApp, SMS чи email, усе вже заповнено. Це все!",
+  tutGot:"Зрозуміло ✓",
   tut2t:"Кому рахунок?", tut2b:"Введіть ім'я клієнта. Додайте його телефон і email, якщо хочете надіслати йому рахунок.",
   tut3t:"Роботи", tut3b:"Один рядок на кожну роботу — опис, кількість і ціна. Сума підрахується сама. Ставте ПДВ лише якщо ви платник ПДВ.",
   tut4t:"Надіслати чи зберегти", tut4b:"📤 «Надіслати» відкриває пошту, WhatsApp чи SMS — усе вже заповнено. Або збережіть як чернетку. Коли гроші надійдуть — натисніть «Оплачено», і готово.",
@@ -1090,6 +1116,13 @@ pl:{
   sendTitle:"Wyślij fakturę", sendEm:"✉ E-mail", sendWa:"💬 WhatsApp", sendSms:"💬 Wiadomość SMS", sendHint:"Wszystko jest już wypełnione — po prostu wyślij.", sendToast:"Otwarte — naciśnij wyślij w aplikacji.",
   histHint:"Dotknij miesiąca, aby zobaczyć jego faktury",
   tut1t:"Twoja pierwsza faktura", tut1b:"Zajmie to około minuty. Pokażę Ci, jak to działa — po prostu naciskaj Dalej.",
+  tutS1t:"Komu?", tutS1b:"Wpisz imię klienta w podświetlonym polu.",
+  tutS2t:"Telefon", tutS2b:"Dodaj telefon lub e-mail — później będziesz tu wysyłać faktury i przypominać.",
+  tutS3t:"Co zrobiłeś?", tutS3b:"Wystarczy jeden wiersz, np. Wymiana gniazdek w kuchni.",
+  tutS4t:"Ile?", tutS4b:"Wpisz cenę — suma liczy się na żywo.",
+  tutS5t:"Dane do płatności", tutS5b:"Dane bankowe są już wypełnione z ustawień — zostaw lub zmień.",
+  tutS6t:"Wyślij", tutS6b:"Naciśnij 📤 Send — WhatsApp, SMS lub e-mail, wszystko wypełnione. To cała aplikacja!",
+  tutGot:"Jasne ✓",
   tut2t:"Dla kogo?", tut2b:"Wpisz imię klienta. Dodaj telefon i e-mail, jeśli chcesz wysłać mu fakturę.",
   tut3t:"Prace", tut3b:"Jeden wiersz na każdą pracę — opis, ilość i cena. Suma policzy się sama. Zaznacz VAT tylko jeśli jesteś vatowcem.",
   tut4t:"Wyślij lub zapisz", tut4b:"📤 Wyślij otwiera e-mail, WhatsApp lub SMS — wszystko już wypełnione. Lub zapisz jako szkic. Gdy wpłyną pieniądze, naciśnij Zapłacone — i gotowe.",
@@ -1580,28 +1613,41 @@ function showMonth(key){
   $("monthModal").classList.add("on");
 }
 function closeMonthModal(){ $("monthModal").classList.remove("on"); }
-/* ---------- first-invoice tutorial ---------- */
+/* ---------- first-invoice step-by-step coach ----------
+   A floating bar that walks the user through the real form: each step
+   highlights the actual field to fill, with Back/Next/Skip controls. */
 const TUT_STEPS = [
-  { i:"👋", t:"tut1t", b:"tut1b" },
-  { i:"🧾", t:"tut2t", b:"tut2b" },
-  { i:"➕", t:"tut3t", b:"tut3b" },
-  { i:"📤", t:"tut4t", b:"tut4b" },
+  { i:"👤", t:"tutS1t", b:"tutS1b", sel:"#fCust" },
+  { i:"📱", t:"tutS2t", b:"tutS2b", sel:"#fCustPhone" },
+  { i:"🧾", t:"tutS3t", b:"tutS3b", sel:".ld" },
+  { i:"💷", t:"tutS4t", b:"tutS4b", sel:".lr" },
+  { i:"🏦", t:"tutS5t", b:"tutS5b", sel:"#fNotes" },
+  { i:"📤", t:"tutS6t", b:"tutS6b", sel:"#fSend" },
 ];
 let tutStep = 0;
-function showTut(){ tutStep = 0; renderTut(); $("tutModal").classList.add("on"); }
+function showTut(){ tutStep = 0; renderTut(); $("tutBar").style.display = "flex"; }
+function tutHl(sel){
+  document.querySelectorAll(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
+  if(!sel) return;
+  const el = document.querySelector(sel);
+  if(el){ el.classList.add("tut-hl"); el.scrollIntoView({block:"center", behavior:"smooth"}); }
+}
 function renderTut(){
   const s = TUT_STEPS[tutStep];
   $("tutIcon").textContent = s.i;
+  $("tutBadge").textContent = (tutStep+1)+" / "+TUT_STEPS.length;
   $("tutTitle").textContent = t(s.t);
   $("tutBody").textContent = t(s.b);
-  $("tutNext").textContent = tutStep < TUT_STEPS.length-1 ? t("tutNext") : t("tutDone");
-  $("tutDots").innerHTML = TUT_STEPS.map((_,k)=>`<span style="display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 3px;background:${k===tutStep?"var(--accent)":"var(--line)"}"></span>`).join("");
+  $("tutBackBtn").style.display = tutStep > 0 ? "" : "none";
+  $("tutNext").textContent = tutStep < TUT_STEPS.length-1 ? t("tutNext") : t("tutGot");
+  tutHl(s.sel);
 }
+function tutPrevStep(){ if(tutStep > 0){ tutStep--; renderTut(); } }
 function tutNextStep(){
   if(tutStep < TUT_STEPS.length-1){ tutStep++; renderTut(); }
   else tutFinish();
 }
-function tutFinish(){ db.tutSeen = true; save(); $("tutModal").classList.remove("on"); }
+function tutFinish(){ db.tutSeen = true; save(); $("tutBar").style.display = "none"; tutHl(null); }
 function tutSkip(){ tutFinish(); }
 function renderCosts(){
   const all = (db.expenses||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
