@@ -67,31 +67,6 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   .brand small{display:block; font-weight:400; font-size:.72rem; color:var(--muted); letter-spacing:0}
   @media (max-width:560px){ .brand small{display:none} }
   nav.bottomnav{display:none} /* mobile-only bottom tab bar */
-  @media (max-width:600px){
-    /* app feel: slim one-row header + bottom tab bar instead of top pills */
-    .hdrop{display:none}
-    #btnSettings .txt{display:none}
-    #btnSettings{padding:10px 13px}
-    nav.tabs{display:none}
-    nav.bottomnav{
-      display:flex; position:fixed; left:0; right:0; bottom:0; z-index:45;
-      background:var(--panel); border-top:1px solid var(--line);
-      padding:6px 8px calc(6px + env(safe-area-inset-bottom));
-      box-shadow:0 -6px 20px rgba(0,0,0,.25);
-    }
-    nav.bottomnav button{
-      flex:1; background:none; border:0; color:var(--muted);
-      display:flex; flex-direction:column; align-items:center; gap:3px;
-      font-size:.64rem; font-weight:700; padding:5px 2px; min-height:48px;
-    }
-    nav.bottomnav button .bi{font-size:1.3rem; line-height:1.15}
-    nav.bottomnav button.on{color:var(--accent)}
-    .hdrbtn{min-height:44px}
-    .fab{bottom:calc(78px + env(safe-area-inset-bottom))}
-    .toast{bottom:calc(128px + env(safe-area-inset-bottom))}
-    #tutBar{bottom:calc(78px + env(safe-area-inset-bottom))}
-    .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-  }
   nav.tabs{
     display:flex; gap:6px; background:var(--panel); border:1px solid var(--line);
     border-radius:99px; padding:6px; margin-bottom:20px;
@@ -380,6 +355,31 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   :root.light .doc{box-shadow:0 10px 30px rgba(16,24,40,.14)}
   :root.light .toast{background:#1e2733; border-color:rgba(255,255,255,.12); color:#eef2f6}
   :root.light .btn:hover{border-color:rgba(16,24,40,.25)}
+  /* ---------- mobile app feel (must come after base rules) ---------- */
+  @media (max-width:600px){
+    .hdrop{display:none}
+    #btnSettings .txt{display:none}
+    #btnSettings{padding:10px 13px}
+    nav.tabs{display:none}
+    nav.bottomnav{
+      display:flex; position:fixed; left:0; right:0; bottom:0; z-index:45;
+      background:var(--panel); border-top:1px solid var(--line);
+      padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+      box-shadow:0 -6px 20px rgba(0,0,0,.25);
+    }
+    nav.bottomnav button{
+      flex:1; background:none; border:0; color:var(--muted);
+      display:flex; flex-direction:column; align-items:center; gap:3px;
+      font-size:.64rem; font-weight:700; padding:5px 2px; min-height:48px;
+    }
+    nav.bottomnav button .bi{font-size:1.3rem; line-height:1.15}
+    nav.bottomnav button.on{color:var(--accent)}
+    .hdrbtn{min-height:44px}
+    .fab{bottom:calc(78px + env(safe-area-inset-bottom))}
+    .toast{bottom:calc(128px + env(safe-area-inset-bottom))}
+    #tutBar{bottom:calc(78px + env(safe-area-inset-bottom))}
+    .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  }
 </style>
 </head>
 <body>
@@ -914,7 +914,7 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSION = "1.38";
+const VERSION = "1.39";
 /* email sending lives on the Netlify function (subdomain), so it keeps working
    even though the static app is hosted on GitHub Pages */
 const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
