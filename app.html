@@ -372,7 +372,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
         <div class="dropmenu" id="curMenu"></div>
       </span>
       <button class="btn small hdrbtn" id="themeBtn" title="Switch light/dark" aria-label="Switch light/dark">☀️</button>
-      <button class="btn small hdrbtn" id="installBtn" style="display:none" onclick="doInstall()" title="Install app" aria-label="Install app">📲</button>
+      <button class="btn small hdrbtn" id="installBtn" onclick="doInstall()" title="Install app" aria-label="Install app">📲</button>
       <button class="btn small" id="btnSettings" data-i18n="settings">⚙ Settings</button>
     </span>
   </header>
@@ -592,18 +592,6 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       </div>
     </div>
     <div class="panel">
-      <h3 data-i18n="backup">Backup</h3>
-      <div class="btnrow" style="margin-top:4px">
-        <button class="btn" onclick="exportData()" data-i18n="dlBackup">⬇ Download backup</button>
-        <button class="btn" onclick="document.getElementById('importFile').click()" data-i18n="ulBackup">⬆ Restore backup</button>
-        <button class="btn" onclick="exportCSV()" data-i18n="csvBtn">⬇ Export invoices (CSV)</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
-      </div>
-      <div class="hint" data-i18n="backupHint">Invoices save automatically in this browser. Sign in above for automatic cloud backup, or download a backup file below before clearing browser data or switching device.</div>
-      <button class="rm" style="font-size:.8rem; margin-top:8px; padding:0" onclick="openPrivacy()" data-i18n="privacy">Privacy policy</button>
-      <div class="hint" style="text-align:center; margin-top:14px"><a href="/" id="verTag" style="color:inherit">JobInvoice v1.1</a> · <a href="/" style="color:inherit; text-decoration:underline">Back to website</a></div>
-    </div>
-    <div class="panel">
       <h3 data-i18n="wipeTitle">Erase all data</h3>
       <div class="hint" data-i18n="wipeHint">This permanently deletes all invoices, costs, customers and settings from this browser. Download a backup first if you might want them later.</div>
       <div class="btnrow" style="margin-top:10px">
@@ -617,6 +605,17 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       </div>
       <div class="hint" data-i18n="installHint">Put JobInvoice on your phone's home screen — it opens like a normal app, works offline, and your invoices stay with you.</div>
     </div>
+    <div class="panel">
+      <h3 data-i18n="backup">Backup</h3>
+      <div class="btnrow" style="margin-top:4px">
+        <button class="btn" onclick="exportData()" data-i18n="dlBackup">⬇ Download backup</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()" data-i18n="ulBackup">⬆ Restore backup</button>
+        <button class="btn" onclick="exportCSV()" data-i18n="csvBtn">⬇ Export invoices (CSV)</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+      </div>
+      <div class="hint" data-i18n="backupHint">Invoices save automatically in this browser. Sign in above for automatic cloud backup, or download a backup file below before clearing browser data or switching device.</div>
+    </div>
+    <div class="hint" style="text-align:center; margin:26px 0 8px"><a href="/" id="verTag" style="color:inherit">JobInvoice v1.1</a> · <a href="/" style="color:inherit; text-decoration:underline">Back to website</a> · <button class="rm" style="font-size:inherit; padding:0; text-decoration:underline" onclick="openPrivacy()" data-i18n="privacy">Privacy policy</button></div>
   </section>
 
 </div>
@@ -873,7 +872,7 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSION = "1.33";
+const VERSION = "1.34";
 /* email sending lives on the Netlify function (subdomain), so it keeps working
    even though the static app is hosted on GitHub Pages */
 const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
@@ -1875,6 +1874,8 @@ function delExp(id){
 }
 /* ---------- install app (PWA) ---------- */
 let _installPrompt = null;
+/* hide the install icon once the app is already installed (standalone mode) */
+if(matchMedia("(display-mode: standalone)").matches || navigator.standalone){ const b=$("installBtn"); if(b) b.style.display="none"; }
 addEventListener("beforeinstallprompt", e => {
   e.preventDefault(); _installPrompt = e;
   const b = $("installBtn"); if(b) b.style.display = "";
