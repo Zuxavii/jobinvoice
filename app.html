@@ -1787,7 +1787,7 @@ function jiMaybeTour(){
 }
 function jiSetupFinish(){
   const biz = $("sBiz");
-  if(!biz.value.trim()){ biz.classList.add("err"); biz.focus(); toast(t("needBiz")); tutHl("#sBiz"); return; }
+  if(!biz.value.trim()){ toast(t("needBiz")); showTut("setup"); return; }
   saveSettings();
   newInvoice();
   showTut("inv");
