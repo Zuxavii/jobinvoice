@@ -171,6 +171,10 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     padding:20px; margin-bottom:14px; box-shadow:0 4px 16px rgba(0,0,0,.18);
   }
   .panel h3{font-size:1.02rem; margin-bottom:14px; letter-spacing:-.01em}
+  .panel h3 .pic{margin-right:2px}
+  .panel.danger{border-color:rgba(229,72,77,.45)}
+  .panel.danger h3{color:#ff6b6e}
+  :root.light .panel.danger h3{color:#c92a2a}
   label{display:block; font-size:.78rem; font-weight:600; color:var(--muted); margin:12px 0 5px}
   input.ji-err{border-color:#e5484d !important; box-shadow:0 0 0 3px rgba(229,72,77,.18)}
   input.ji-err:focus{border-color:#e5484d !important}
@@ -408,15 +412,15 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   <nav class="tabs">
     <button data-view="dash" class="on" data-i18n="navDash">Dashboard</button>
     <button data-view="invoices" data-i18n="navInv">Invoices</button>
-    <button data-view="costs" data-i18n="navCosts">Costs</button>
     <button data-view="customers" data-i18n="navCust">Customers</button>
+    <button data-view="account" data-i18n="navAccount">Account</button>
   </nav>
 
   <nav class="bottomnav" aria-label="Main">
     <button data-view="dash" class="on"><span class="bi">📊</span><span data-i18n="navDash">Dashboard</span></button>
     <button data-view="invoices"><span class="bi">🧾</span><span data-i18n="navInv">Invoices</span></button>
-    <button data-view="costs"><span class="bi">💷</span><span data-i18n="navCosts">Costs</span></button>
     <button data-view="customers"><span class="bi">👥</span><span data-i18n="navCust">Customers</span></button>
+    <button data-view="account"><span class="bi">🏢</span><span data-i18n="navAccount">Account</span></button>
   </nav>
 
   <!-- ============ DASHBOARD ============ -->
@@ -456,24 +460,30 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     <div id="allList" class="inv-list"></div>
   </section>
 
-  <!-- ============ COSTS ============ -->
-  <section id="view-costs" class="view">
-    <div class="btnrow" style="margin:0 0 14px">
-      <button class="btn primary" onclick="openExpModal()" data-i18n="addExp">＋ Add expense</button>
-    </div>
-    <div class="panel" style="margin-bottom:14px; padding:10px 16px">
-      <div style="display:flex; flex-wrap:wrap">
-        <div style="flex:1; min-width:110px; text-align:center; padding:6px 4px">
-          <div style="font-size:.7rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted)" data-i18n="costMonth">This month</div>
-          <div id="costMonthV" style="font-size:1.25rem; font-weight:700">£0.00</div>
-        </div>
-        <div style="flex:1; min-width:110px; text-align:center; padding:6px 4px">
-          <div style="font-size:.7rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted)" data-i18n="costAll">All time</div>
-          <div id="costAllV" style="font-size:1.25rem; font-weight:700">£0.00</div>
-        </div>
+  <!-- ============ ACCOUNT (your business details) ============ -->
+  <section id="view-account" class="view">
+    <div class="panel">
+      <h3><span class="pic">🏢</span> <span data-i18n="yourDetails">Your details (top of every invoice)</span></h3>
+      <label data-i18n="logoLbl">Logo (optional)</label>
+      <input type="file" id="sLogo" accept="image/png,image/jpeg" onchange="setLogo(this)">
+      <div class="hint" data-i18n="logoHint">Shown at the top of your invoices and PDFs.</div>
+      <img id="logoPrev" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="display:none; max-height:54px; max-width:170px; margin-top:10px; background:#fff; padding:4px; border-radius:8px">
+      <button class="btn small" id="logoRem" style="display:none; margin-top:8px" onclick="removeLogo()" data-i18n="logoRemove">Remove logo</button>
+      <label data-i18n="sBiz" style="margin-top:12px">Your business / name</label><input id="sBiz">
+      <label data-i18n="sTrade">What you do (shown under your name)</label><input id="sTrade" placeholder="e.g. Consulting, IT, Plumbing">
+      <label data-i18n="phone">Phone</label><input id="sPhone">
+      <label data-i18n="email">Email</label><input id="sEmail" type="email">
+      <label data-i18n="addr">Address</label><textarea id="sAddr" rows="2"></textarea>
+      <div class="row2">
+        <div><label data-i18n="sortCode">Sort code</label><input id="sSort" inputmode="numeric" placeholder="12-34-56" maxlength="8"></div>
+        <div><label data-i18n="accNo">Account number</label><input id="sAcc" inputmode="numeric" placeholder="12345678" maxlength="10"></div>
+      </div>
+      <div class="hint" data-i18n="bankHint">Shown on invoices and chase messages as “Payment by bank transfer”.</div>
+      <div class="btnrow">
+        <button class="btn primary" id="setSaveBtn" onclick="saveSettings()" data-i18n="save">Save</button>
+        <button class="btn" onclick="jiReplayTour()" data-i18n="tutReplay">Show the tour again</button>
       </div>
     </div>
-    <div class="panel" id="costList" style="padding:4px 16px"></div>
   </section>
 
   <!-- ============ CUSTOMERS ============ -->
@@ -580,7 +590,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   <!-- ============ SETTINGS ============ -->
   <section id="view-settings" class="view">
     <div class="panel" id="accPanel" style="display:none">
-      <h3 data-i18n="account">Account &amp; cloud backup</h3>
+      <h3><span class="pic">☁️</span> <span data-i18n="account">Account &amp; cloud backup</span></h3>
       <div id="accForm">
         <button class="btn" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px" onclick="cloudGoogle()"><svg width="18" height="18" viewBox="0 0 48 48" style="flex:none"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><span data-i18n="accGoogle">Continue with Google</span></button>
         <div class="hint" style="text-align:center; margin:12px 0 0">— or —</div>
@@ -607,37 +617,10 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       </div>
     </div>
     <div class="panel">
-      <h3 data-i18n="langTitle">Language & currency</h3>
+      <h3><span class="pic">🌐</span> <span data-i18n="langTitle">Language & currency</span></h3>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
         <div><label data-i18n="langLbl">Language</label><select id="setLang" onchange="setLang(this.value)"></select></div>
         <div><label data-i18n="curLbl">Currency</label><select id="setCur" onchange="setCur(this.value)"></select></div>
-      </div>
-    </div>
-    <div class="panel">
-      <h3 data-i18n="yourDetails">Your details (top of every invoice)</h3>
-      <label data-i18n="logoLbl">Logo (optional)</label>
-      <input type="file" id="sLogo" accept="image/png,image/jpeg" onchange="setLogo(this)">
-      <div class="hint" data-i18n="logoHint">Shown at the top of your invoices and PDFs.</div>
-      <img id="logoPrev" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="display:none; max-height:54px; max-width:170px; margin-top:10px; background:#fff; padding:4px; border-radius:8px">
-      <button class="btn small" id="logoRem" style="display:none; margin-top:8px" onclick="removeLogo()" data-i18n="logoRemove">Remove logo</button>
-      <label data-i18n="sBiz" style="margin-top:12px">Your business / name</label><input id="sBiz">
-      <label data-i18n="sTrade">What you do (shown under your name)</label><input id="sTrade" placeholder="e.g. Consulting, IT, Plumbing">
-      <label data-i18n="phone">Phone</label><input id="sPhone">
-      <label data-i18n="email">Email</label><input id="sEmail" type="email">
-      <label data-i18n="addr">Address</label><textarea id="sAddr" rows="2"></textarea>
-      <label data-i18n="sortCode">Sort code</label><input id="sSort" inputmode="numeric" placeholder="12-34-56" maxlength="8">
-      <label data-i18n="accNo">Account number</label><input id="sAcc" inputmode="numeric" placeholder="12345678" maxlength="10">
-      <div class="hint" data-i18n="bankHint">Shown on invoices and chase messages as “Payment by bank transfer”.</div>
-      <div class="btnrow">
-        <button class="btn primary" id="setSaveBtn" onclick="saveSettings()" data-i18n="save">Save</button>
-        <button class="btn" onclick="jiReplayTour()" data-i18n="tutReplay">Show the tour again</button>
-      </div>
-    </div>
-    <div class="panel">
-      <h3 data-i18n="wipeTitle">Erase all data</h3>
-      <div class="hint" data-i18n="wipeHint">This permanently deletes all invoices, costs, customers and settings from this browser. Download a backup first if you might want them later.</div>
-      <div class="btnrow" style="margin-top:10px">
-        <button class="btn" style="border-color:#e5484d;color:#e5484d" onclick="openWipe()" data-i18n="wipeBtn">🗑 Erase everything on this device</button>
       </div>
     </div>
     <div class="panel">
@@ -648,7 +631,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       <div class="hint" data-i18n="installHint">Put JobInvoice on your phone's home screen — it opens like a normal app, works offline, and your invoices stay with you.</div>
     </div>
     <div class="panel">
-      <h3 data-i18n="backup">Backup</h3>
+      <h3><span class="pic">💾</span> <span data-i18n="backup">Backup</span></h3>
       <div class="btnrow" style="margin-top:4px">
         <button class="btn" onclick="exportData()" data-i18n="dlBackup">⬇ Download backup</button>
         <button class="btn" onclick="document.getElementById('importFile').click()" data-i18n="ulBackup">⬆ Restore backup</button>
@@ -656,6 +639,13 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
       </div>
       <div class="hint" data-i18n="backupHint">Invoices save automatically in this browser. Sign in above for automatic cloud backup, or download a backup file below before clearing browser data or switching device.</div>
+    </div>
+    <div class="panel danger">
+      <h3><span class="pic">⚠️</span> <span data-i18n="wipeTitle">Erase all data</span></h3>
+      <div class="hint" data-i18n="wipeHint">This permanently deletes all invoices, costs, customers and settings from this browser. Download a backup first if you might want them later.</div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn" style="border-color:#e5484d;color:#e5484d" onclick="openWipe()" data-i18n="wipeBtn">🗑 Erase everything on this device</button>
+      </div>
     </div>
     <div class="hint" style="text-align:center; margin:26px 0 8px"><a href="/" id="verTag" style="color:inherit">JobInvoice v1.1</a> · <a href="/" style="color:inherit; text-decoration:underline">Back to website</a> · <button class="rm" style="font-size:inherit; padding:0; text-decoration:underline" onclick="openPrivacy()" data-i18n="privacy">Privacy policy</button></div>
   </section>
@@ -778,42 +768,6 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     <button class="btn small" onclick="tutSkip()" data-i18n="tutSkip">Skip</button>
   </div>
 </div>
-<div class="modal" id="expModal">
-  <div class="modal-card" style="text-align:left">
-    <b style="font-size:1.1rem">💷 <span data-i18n="expTitle">Add expense</span></b>
-    <label data-i18n="payDate">Date</label>
-    <input id="exDate" type="date">
-    <label data-i18n="expDesc">What was it for?</label>
-    <input id="exDesc" placeholder="e.g. cables, consumer unit, fuel">
-    <label data-i18n="expCost">Cost</label>
-    <div style="position:relative">
-      <span id="exSym" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); font-weight:700; pointer-events:none">£</span>
-      <input id="exAmt" type="number" min="0" step="0.01" inputmode="decimal" style="padding-left:34px">
-    </div>
-    <label data-i18n="expReceipt">Receipt photo (optional)</label>
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
-      <label class="btn" style="cursor:pointer; margin:0">📷 <span data-i18n="expReceiptBtn">Take photo or choose</span>
-        <input id="exReceipt" type="file" accept="image/*" capture="environment" style="display:none" onchange="pickReceipt(this)">
-      </label>
-      <img id="exRcptPrev" src="" alt="" style="display:none; width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid rgba(128,128,128,.3)">
-      <button class="btn small" id="exRcptClear" style="display:none" onclick="clearReceipt()" data-i18n="expReceiptClear">Remove</button>
-    </div>
-    <div class="btnrow">
-      <button class="btn primary" onclick="saveExp()" data-i18n="save">Save</button>
-      <button class="btn" onclick="closeExp()" data-i18n="close">Close</button>
-    </div>
-  </div>
-</div>
-<div class="modal" id="rcptModal">
-  <div class="modal-card" style="max-width:560px; text-align:center">
-    <b style="font-size:1.05rem">🧾 <span data-i18n="rcptTitle">Receipt</span></b>
-    <div style="margin:12px 0"><img id="rcptImg" src="" alt="receipt" style="max-width:100%; border-radius:10px"></div>
-    <div class="btnrow">
-      <a id="rcptDl" class="btn" download="receipt.jpg" data-i18n="rcptDownload">Download</a>
-      <button class="btn" onclick="closeRcpt()" data-i18n="close">Close</button>
-    </div>
-  </div>
-</div>
 <div class="modal" id="installModal">
   <div class="modal-card" style="max-width:480px; text-align:left">
     <b style="font-size:1.1rem">📲 <span data-i18n="installTitle2">Install JobInvoice</span></b>
@@ -914,7 +868,7 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSION = "1.39";
+const VERSION = "1.40";
 /* email sending lives on the Netlify function (subdomain), so it keeps working
    even though the static app is hosted on GitHub Pages */
 const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
@@ -1033,7 +987,7 @@ en:{
   tut3t:"The work", tut3b:"One line per job — description, quantity and price. The total adds up for you. Tick VAT only if you're VAT-registered.",
   tut4t:"Send or save", tut4b:"📤 Send opens email, WhatsApp or a text — all filled in for you. Or save as a draft. When the money lands, tap Mark paid — done.",
   tutNext:"Next →", tutDone:"Let's go ✓", tutSkip:"Skip",
-  navCust:"Customers", navCosts:"Costs", custsEmpty:"No customers yet", custsEmptyP:"Customers appear here once you create invoices.",
+  navCust:"Customers", navAccount:"Account", custsEmpty:"No customers yet", custsEmptyP:"Customers appear here once you create invoices.",
   custBilled:"Total billed", custOwed:"Owes", custInvs:"{n} invoices", custNew:"+ New invoice for this customer",
   paymentsTitle:"Payments", recPay:"💰 Record payment", recPayTitle:"Record payment", payAmt:"Amount received",
   payDate:"Date", payRec:"Record", paidSoFar:"Paid so far", balDue:"Balance due", stPart:"Part-paid",
@@ -1137,7 +1091,7 @@ uk:{
   tut3t:"Роботи", tut3b:"Один рядок на кожну роботу — опис, кількість і ціна. Сума підрахується сама. Ставте ПДВ лише якщо ви платник ПДВ.",
   tut4t:"Надіслати чи зберегти", tut4b:"📤 «Надіслати» відкриває пошту, WhatsApp чи SMS — усе вже заповнено. Або збережіть як чернетку. Коли гроші надійдуть — натисніть «Оплачено», і готово.",
   tutNext:"Далі →", tutDone:"Почнімо ✓", tutSkip:"Пропустити",
-  navCust:"Клієнти", navCosts:"Витрати", custsEmpty:"Клієнтів ще немає", custsEmptyP:"Клієнти з'являться тут, коли ви створите рахунки.",
+  navCust:"Клієнти", navAccount:"Профіль", custsEmpty:"Клієнтів ще немає", custsEmptyP:"Клієнти з'являться тут, коли ви створите рахунки.",
   custBilled:"Всього виставлено", custOwed:"Винен", custInvs:"{n} рахунків", custNew:"+ Новий рахунок для цього клієнта",
   paymentsTitle:"Платежі", recPay:"💰 Записати оплату", recPayTitle:"Записати оплату", payAmt:"Отримано суму",
   payDate:"Дата", payRec:"Записати", paidSoFar:"Сплачено", balDue:"Залишок", stPart:"Частково",
@@ -1241,7 +1195,7 @@ pl:{
   tut3t:"Prace", tut3b:"Jeden wiersz na każdą pracę — opis, ilość i cena. Suma policzy się sama. Zaznacz VAT tylko jeśli jesteś vatowcem.",
   tut4t:"Wyślij lub zapisz", tut4b:"📤 Wyślij otwiera e-mail, WhatsApp lub SMS — wszystko już wypełnione. Lub zapisz jako szkic. Gdy wpłyną pieniądze, naciśnij Zapłacone — i gotowe.",
   tutNext:"Dalej →", tutDone:"Zaczynajmy ✓", tutSkip:"Pomiń",
-  navCust:"Klienci", navCosts:"Wydatki", custsEmpty:"Brak klientów", custsEmptyP:"Klienci pojawią się tutaj po wystawieniu faktur.",
+  navCust:"Klienci", navAccount:"Konto", custsEmpty:"Brak klientów", custsEmptyP:"Klienci pojawią się tutaj po wystawieniu faktur.",
   custBilled:"Wystawiono łącznie", custOwed:"Do zapłaty", custInvs:"{n} faktur", custNew:"+ Nowa faktura dla tego klienta",
   paymentsTitle:"Płatności", recPay:"💰 Zapisz płatność", recPayTitle:"Zapisz płatność", payAmt:"Kwota otrzymana",
   payDate:"Data", payRec:"Zapisz", paidSoFar:"Zapłacone", balDue:"Pozostało", stPart:"Częściowo",
@@ -1399,8 +1353,8 @@ function go(view){
   $("fab").style.display = (view==="dash"||view==="invoices") ? "" : "none";
   if(view==="dash") renderDash();
   if(view==="invoices") renderAll();
-  if(view==="costs") renderCosts();
   if(view==="customers") renderCustomers();
+  if(view==="account") fillSettings();
   window.scrollTo(0,0);
 }
 
@@ -1408,7 +1362,7 @@ function go(view){
 /* The screen follows your finger while dragging, then slides out and the
    next tab slides in — a smooth page-turn instead of a jump-cut. */
 (function(){
-  const TABS = ["dash","invoices","costs","customers"];
+  const TABS = ["dash","invoices","customers","account"];
   let sx=0, sy=0, tracking=false, decided=false, dir=0;
   const animOK = ()=>!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   function curView(){ const v=document.querySelector(".view.on"); return v ? v.id.slice(5) : ""; }
@@ -1489,7 +1443,7 @@ function go(view){
 })();
 
 function showSetupModal(){ $("setupModal").classList.add("on"); }
-$("setupGo").onclick = ()=>{ $("setupModal").classList.remove("on"); fillSettings(); go("settings"); };
+$("setupGo").onclick = ()=>{ $("setupModal").classList.remove("on"); fillSettings(); go("account"); };
 $("payBtn").href = PAY_URL;
 function openPayModal(){
   const tb = $("payTitle"), ic = $("payIcon");
@@ -1516,8 +1470,6 @@ document.addEventListener("keydown", e=>{
     if($("chaseModal").classList.contains("on")) closeChaseModal();
   }
   if(e.key==="Escape" && $("monthModal").classList.contains("on")) closeMonthModal();
-  if(e.key==="Escape" && $("expModal").classList.contains("on")) closeExp();
-  if(e.key==="Escape" && $("rcptModal").classList.contains("on")) closeRcpt();
   if(e.key==="Escape" && $("installModal").classList.contains("on")) closeInstall();
 });
 document.querySelectorAll("nav.tabs button, nav.bottomnav button").forEach(b=>b.onclick=()=>{
@@ -1832,7 +1784,7 @@ function tutSkip(){ tutFinish(); }
    then it hands over to the invoice coach on the real invoice editor. */
 function jiMaybeTour(){
   if(db.settings.biz || db.invoices.length || db.tourDone) return;
-  fillSettings(); go("settings"); showTut("setup");
+  fillSettings(); go("account"); showTut("setup");
 }
 function jiSetupFinish(){
   const biz = $("sBiz");
@@ -1844,83 +1796,7 @@ function jiSetupFinish(){
 function jiReplayTour(){
   db.tutSeen = false; db.tourDone = false; save();
   $("tutBar").style.display = "none";
-  fillSettings(); go("settings"); showTut("setup");
-}
-function renderCosts(){
-  const all = (db.expenses||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  const ym = (today()||"").slice(0,7);
-  const mSum = all.reduce((s,e)=> (e.date||"").slice(0,7)===ym ? s+(+e.amount||0) : s, 0);
-  const allSum = all.reduce((s,e)=> s+(+e.amount||0), 0);
-  $("costMonthV").textContent = money(mSum);
-  $("costAllV").textContent = money(allSum);
-  $("costList").innerHTML = all.length
-    ? all.map(e=>`<div style="display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid rgba(128,128,128,.14)">
-        <span style="font-size:.75rem; color:var(--muted); min-width:70px">${esc(e.date||"")}</span>
-        ${e.receipt?`<button title="${t("rcptTitle")}" onclick="viewReceipt('${e.id}')" style="padding:0; border:1px solid rgba(128,128,128,.3); border-radius:8px; background:none; cursor:pointer; flex-shrink:0; line-height:0"><img src="${e.receipt}" alt="receipt" style="width:38px; height:38px; object-fit:cover; border-radius:7px; display:block"></button>`:""}
-        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${esc(e.desc||"")}</span>
-        <b style="white-space:nowrap; color:var(--red,#e8590c)">-${money(+e.amount||0)}</b>
-        <button class="btn small" title="${t("delExp")}" onclick="delExp('${e.id}')">✕</button>
-      </div>`).join("")
-    : `<div class="hint" style="margin:10px 0">${t("noExp")}</div>`;
-}
-let _rcptData = "";
-function openExpModal(){
-  $("exDate").value = today();
-  $("exDesc").value = "";
-  $("exAmt").value = "";
-  $("exSym").textContent = curSym();
-  _rcptData = ""; $("exReceipt").value = ""; showRcptPreview();
-  $("expModal").classList.add("on");
-}
-function closeExp(){ $("expModal").classList.remove("on"); }
-function pickReceipt(inp){
-  const f = inp.files && inp.files[0]; inp.value = ""; if(!f) return;
-  if(!/^image\//.test(f.type)){ toast(t("expRcptBad")); return; }
-  const rd = new FileReader();
-  rd.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      /* shrink big phone photos so they fit in browser storage */
-      const MAX = 900, sc = Math.min(1, MAX/Math.max(img.width, img.height));
-      const cv = document.createElement("canvas");
-      cv.width = Math.max(1, Math.round(img.width*sc));
-      cv.height = Math.max(1, Math.round(img.height*sc));
-      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-      _rcptData = cv.toDataURL("image/jpeg", 0.65);
-      showRcptPreview();
-    };
-    img.onerror = () => toast(t("expRcptBad"));
-    img.src = rd.result;
-  };
-  rd.readAsDataURL(f);
-}
-function clearReceipt(){ _rcptData = ""; $("exReceipt").value = ""; showRcptPreview(); }
-function showRcptPreview(){
-  const img = $("exRcptPrev");
-  if(_rcptData){ img.src = _rcptData; img.style.display = "block"; $("exRcptClear").style.display = "inline-block"; }
-  else { img.src = ""; img.style.display = "none"; $("exRcptClear").style.display = "none"; }
-}
-function viewReceipt(id){
-  const e = (db.expenses||[]).find(x=>x.id===id); if(!e||!e.receipt) return;
-  $("rcptImg").src = e.receipt;
-  $("rcptDl").href = e.receipt;
-  $("rcptModal").classList.add("on");
-}
-function closeRcpt(){ $("rcptModal").classList.remove("on"); }
-function saveExp(){
-  const amt = +$("exAmt").value||0, dt = $("exDate").value||today(), desc = $("exDesc").value.trim();
-  if(amt<=0){ toast(t("expBad")); return; }
-  db.expenses = db.expenses||[];
-  const ex = { id:"x"+Date.now()+Math.floor(Math.random()*999), date:dt, desc, amount:Math.round(amt*100)/100 };
-  if(_rcptData) ex.receipt = _rcptData;
-  db.expenses.push(ex);
-  try{ save(); }catch(e){ db.expenses.pop(); toast(t("expFull")); }
-  closeExp(); toast(t("expSaved")); renderCosts();
-}
-function delExp(id){
-  if(!confirm(t("expDelQ"))) return;
-  db.expenses = (db.expenses||[]).filter(e=>e.id!==id);
-  save(); renderCosts();
+  fillSettings(); go("account"); showTut("setup");
 }
 /* ---------- install app (PWA) ---------- */
 let _installPrompt = null;
@@ -2742,7 +2618,7 @@ function jiAccountState(u){
   if(u){
     if(gate && gate.style.display !== "none"){
       gate.style.display = "none";
-      if(!db.settings.biz){ fillSettings(); go("settings"); toast(t("welcome")); jiMaybeTour(); }
+      if(!db.settings.biz){ fillSettings(); go("account"); toast(t("welcome")); jiMaybeTour(); }
       else go("dash");
     }
   } else {
@@ -2962,10 +2838,10 @@ setInterval(checkPaywall, 60000); /* catches trial ending while the app is left 
 const wantTour = new URLSearchParams(location.search).get("tour") === "1";
 if(wantTour && !db.invoices.length){
   history.replaceState(null, "", location.pathname);
-  fillSettings(); go("settings"); showTut("setup");
+  fillSettings(); go("account"); showTut("setup");
 }
 else if(!db.settings.biz && !db.invoices.length && !db.tourDone){ jiMaybeTour(); }
-else if(!db.settings.biz){ fillSettings(); go("settings"); toast(t("welcome")); }
+else if(!db.settings.biz){ fillSettings(); go("account"); toast(t("welcome")); }
 else go("dash");
 </script>
 
