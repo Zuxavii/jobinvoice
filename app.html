@@ -412,6 +412,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   <nav class="tabs">
     <button data-view="dash" class="on" data-i18n="navDash">Dashboard</button>
     <button data-view="invoices" data-i18n="navInv">Invoices</button>
+    <button data-view="quotes" data-i18n="navQuotes">Quotes</button>
     <button data-view="customers" data-i18n="navCust">Customers</button>
     <button data-view="account" data-i18n="navAccount">Account</button>
   </nav>
@@ -419,6 +420,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   <nav class="bottomnav" aria-label="Main">
     <button data-view="dash" class="on"><span class="bi">📊</span><span data-i18n="navDash">Dashboard</span></button>
     <button data-view="invoices"><span class="bi">🧾</span><span data-i18n="navInv">Invoices</span></button>
+    <button data-view="quotes"><span class="bi">📋</span><span data-i18n="navQuotes">Quotes</span></button>
     <button data-view="customers"><span class="bi">👥</span><span data-i18n="navCust">Customers</span></button>
     <button data-view="account"><span class="bi">🏢</span><span data-i18n="navAccount">Account</span></button>
   </nav>
@@ -458,6 +460,65 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       <button class="btn primary" onclick="newInvoice()" data-i18n="newInv">+ New invoice</button>
     </div>
     <div id="allList" class="inv-list"></div>
+  </section>
+
+  <!-- ============ QUOTES LIST ============ -->
+  <section id="view-quotes" class="view">
+    <div class="btnrow" style="margin:0 0 14px">
+      <button class="btn primary" onclick="newQuote()" data-i18n="newQuote">+ New quote</button>
+    </div>
+    <div id="quoteList" class="inv-list"></div>
+  </section>
+
+  <!-- ============ QUOTE EDITOR ============ -->
+  <section id="view-qedit" class="view">
+    <div class="panel">
+      <h3 id="qEditTitle">New quote</h3>
+      <div class="row3">
+        <div><label data-i18n="quoteNum">Quote #</label><input id="qNum"></div>
+        <div><label data-i18n="quoteDate">Date</label><input id="qDate" type="date"></div>
+        <div><label data-i18n="validUntil">Valid until</label><input id="qValid" type="date"></div>
+      </div>
+      <div class="row2">
+        <div><label data-i18n="custName">Customer name</label><input id="qCust" placeholder="e.g. Mr A Wilson"></div>
+        <div><label data-i18n="custPhone">Customer phone</label><input id="qCustPhone" placeholder="07700 900123"></div>
+      </div>
+      <label data-i18n="custAddr">Customer address</label>
+      <textarea id="qCustAddr" rows="2" placeholder="12 Meadow Lane&#10;Durham DH1 2AB"></textarea>
+      <label data-i18n="custEmail">Customer email</label>
+      <input id="qCustEmail" type="email" placeholder="customer@email.com">
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="workDone">Work done</h3>
+      <table class="lines">
+        <thead><tr><th style="width:50%" data-i18n="desc">Description</th><th data-i18n="qty">Qty</th><th style="text-align:right" id="qThRate">Rate £</th><th></th></tr></thead>
+        <tbody id="qLinesBody"></tbody>
+      </table>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn small" onclick="addQLine()" data-i18n="addLine">+ Add line</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="qVat" onchange="renderQEditor()"> <span data-i18n="vatToggle">Add VAT at 20%</span></label>
+      <label data-i18n="depositLbl" style="margin-top:10px">Deposit required (%)</label>
+      <input id="qDeposit" type="number" min="0" max="100" step="5" value="30" oninput="renderQEditor()" style="max-width:120px">
+      <div class="totals">
+        <div><span data-i18n="subtotal">Subtotal</span><span id="qSub">£0.00</span></div>
+        <div id="qVatRow" style="display:none"><span data-i18n="vatLbl">VAT (20%)</span><span id="qVatAmt">£0.00</span></div>
+        <div><span data-i18n="total">Total</span><span id="qTot">£0.00</span></div>
+        <div><span data-i18n="depositAmt">Deposit</span><span id="qDepAmt">£0.00</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <label data-i18n="notes">Notes / payment details (bank, etc.)</label>
+      <textarea id="qNotes" rows="3" placeholder="Price includes parts and labour. 12-month workmanship guarantee."></textarea>
+      <div class="btnrow">
+        <button class="btn primary" onclick="saveQuote(false)" data-i18n="qSave">📝 Save quote</button>
+        <button class="btn green" onclick="saveQuote(true)" data-i18n="approveBtn">✅ Customer approved → Create invoice</button>
+        <button class="btn" onclick="go('quotes')" data-i18n="cancel">Cancel</button>
+      </div>
+      <div class="hint" data-i18n="qHint">When the customer says yes, tap approve — the exact same lines become an invoice, no re-typing.</div>
+    </div>
   </section>
 
   <!-- ============ ACCOUNT (your business details) ============ -->
@@ -887,6 +948,7 @@ function save(){
 }
 let db = load();
 db.invoices = db.invoices || [];
+db.quotes = db.quotes || [];
 db.expenses = db.expenses || [];
 db.settings = db.settings || {};
 db.settings.biz = db.settings.biz ?? "";
@@ -915,13 +977,21 @@ function bankLine(){
   return "Payment by bank transfer:  Sort code " + (scFmt||"________") + "  Account " + (ac||"________");
 }
 db.nextNum = db.nextNum || 1;
+db.nextQNum = db.nextQNum || 1;
 db.lang = (db.lang==="uk"||db.lang==="pl") ? db.lang : "en";
 db.currency = CURRENCIES[db.currency] ? db.currency : "GBP";
 
 /* ---------- i18n ---------- */
 const LANGS = {
 en:{
-  bizDefault:"Your business", settings:"Settings", langTitle:"Language & currency", langLbl:"Language", curLbl:"Currency", navDash:"Dashboard", navInv:"Invoices",
+  bizDefault:"Your business", settings:"Settings", langTitle:"Language & currency", langLbl:"Language", curLbl:"Currency", navDash:"Dashboard", navInv:"Invoices", navQuotes:"Quotes",
+  newQuote:"+ New quote", qNewTitle:"New quote", qEditTitle:"Edit quote",
+  quoteNum:"Quote #", quoteDate:"Date", validUntil:"Valid until", depositLbl:"Deposit required (%)", depositAmt:"Deposit",
+  qSave:"📝 Save quote", approveBtn:"✅ Customer approved → Create invoice",
+  qHint:"When the customer says yes, tap approve — the exact same lines become an invoice, no re-typing.",
+  qSaved:"Quote saved ✓", qConverted:"Quote approved — invoice created ✓",
+  quotesEmpty:"No quotes yet", quotesEmptyP:"Send a quote first — then turn it into an invoice in one tap when the customer says yes.",
+  stQuoteDraft:"Draft", stConverted:"→ Invoice", qValidShort:"valid", qNeedValid:"Quote is out of date — it's past the valid-until date.", qAlreadyInv:"Already turned into an invoice — open it from Invoices.",
   outstanding:"Outstanding", overdue:"Overdue", paidMonth:"Paid this month",
   needsChasing:"Needs chasing", recent:"Recent", newInv:"+ New invoice",
   owedTitle:"You're owed", overNothing:"Nothing overdue", overSome:"{m} overdue", waiting:"Waiting to be paid", recentlyPaid:"Recently paid", chaseBtn:"Chase", markPaid:"Mark paid", paidQuick:"Marked as paid ✓",
@@ -1025,7 +1095,7 @@ en:{
   linePh:"e.g. Fix leaking pipe — bathroom"
 },
 uk:{
-  bizDefault:"Ваша фірма", settings:"Налаштування", langTitle:"Мова та валюта", langLbl:"Мова", curLbl:"Валюта", navDash:"Панель", navInv:"Рахунки",
+  bizDefault:"Ваша фірма", settings:"Налаштування", langTitle:"Мова та валюта", langLbl:"Мова", curLbl:"Валюта", navDash:"Панель", navInv:"Рахунки", navQuotes:"Кошториси",
   outstanding:"Очікує оплати", overdue:"Прострочено", paidMonth:"Оплачено цього місяця",
   needsChasing:"Потребують нагадування", recent:"Останні", newInv:"+ Новий рахунок",
   owedTitle:"Вам винні", overNothing:"Нічого прострочено", overSome:"прострочено {m}", waiting:"Очікують оплати", recentlyPaid:"Нещодавно оплачені", chaseBtn:"Нагадати", markPaid:"Оплачено", paidQuick:"Позначено як оплачене ✓",
@@ -1129,7 +1199,7 @@ uk:{
   linePh:"напр. Усунути витік труби — ванна"
 },
 pl:{
-  bizDefault:"Twoja firma", settings:"Ustawienia", langTitle:"Język i waluta", langLbl:"Język", curLbl:"Waluta", navDash:"Pulpit", navInv:"Faktury",
+  bizDefault:"Twoja firma", settings:"Ustawienia", langTitle:"Język i waluta", langLbl:"Język", curLbl:"Waluta", navDash:"Pulpit", navInv:"Faktury", navQuotes:"Kosztorysy",
   outstanding:"Do zapłaty", overdue:"Zaległe", paidMonth:"Opłacone w tym miesiącu",
   needsChasing:"Do przypomnienia", recent:"Ostatnie", newInv:"+ Nowa faktura",
   owedTitle:"Masz należności", overNothing:"Nic nie przeterminowane", overSome:"{m} zaległe", waiting:"Oczekuje na zapłatę", recentlyPaid:"Ostatnio zapłacone", chaseBtn:"Przypomnij", markPaid:"Zapłacone", paidQuick:"Oznaczono jako zapłacone ✓",
@@ -1242,6 +1312,7 @@ function applyLang(){
   document.documentElement.lang = db.lang==="uk" ? "uk" : db.lang==="pl" ? "pl" : "en-GB";
   document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.getAttribute("data-i18n")); });
   const tr = $("thRate"); if(tr) tr.textContent = t("rate")+" "+curSym();
+  const qtr = $("qThRate"); if(qtr) qtr.textContent = t("rate")+" "+curSym();
 }
 /* ---------- header language & currency toggles ---------- */
 const LANG_ORDER = ["en","uk","pl"];
@@ -1353,6 +1424,7 @@ function go(view){
   $("fab").style.display = (view==="dash"||view==="invoices") ? "" : "none";
   if(view==="dash") renderDash();
   if(view==="invoices") renderAll();
+  if(view==="quotes") renderQuotes();
   if(view==="customers") renderCustomers();
   if(view==="account") fillSettings();
   window.scrollTo(0,0);
@@ -1362,7 +1434,7 @@ function go(view){
 /* The screen follows your finger while dragging, then slides out and the
    next tab slides in — a smooth page-turn instead of a jump-cut. */
 (function(){
-  const TABS = ["dash","invoices","customers","account"];
+  const TABS = ["dash","invoices","quotes","customers","account"];
   let sx=0, sy=0, tracking=false, decided=false, dir=0;
   const animOK = ()=>!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   function curView(){ const v=document.querySelector(".view.on"); return v ? v.id.slice(5) : ""; }
@@ -1851,6 +1923,139 @@ function renderAll(){
   const sorted = db.invoices.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   $("allList").innerHTML = sorted.length ? sorted.map(rowHTML).join("")
     : `<div class="empty"><div class="eic">🧾</div><b>${t("noInv")}</b>${t("noInvP")}</div>`;
+}
+
+/* ---------- quotes ---------- */
+function quoteSub(q){ return (q.lines||[]).reduce((s,l)=>s+(+l.qty||0)*(+l.rate||0),0); }
+function quoteTotal(q){ const sub = quoteSub(q); return q.vat ? sub*1.2 : sub; }
+function quoteRowHTML(q){
+  const expired = q.status==="draft" && q.valid && q.valid < today();
+  const pill = q.status==="converted"
+    ? `<span class="pill sent">${t("stConverted")}</span>`
+    : expired ? `<span class="pill overdue">${t("stOverdue")}</span>` : `<span class="pill draft">${t("stQuoteDraft")}</span>`;
+  return `<button class="inv" onclick="editQuote('${q.id}')">
+    <div class="who"><b>${esc(q.num)} · ${esc(q.cust)||t("noCustomer")}</b>
+    <span>${esc(q.date||"")}${q.valid? " · "+t("qValidShort")+" "+esc(q.valid):""}${expired? " ⚠️":""}</span></div>
+    <div class="amt">${money(quoteTotal(q))}</div>
+    ${pill}
+    <span class="chev">›</span>
+  </button>`;
+}
+function renderQuotes(){
+  const sorted = db.quotes.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  $("quoteList").innerHTML = sorted.length ? sorted.map(quoteRowHTML).join("")
+    : `<div class="empty"><div class="eic">📋</div><b>${t("quotesEmpty")}</b>${t("quotesEmptyP")}</div>`;
+}
+let editQId = null;
+function newQuote(){
+  if(locked()){ checkPaywall(); return; }
+  if(!db.settings.biz){ showSetupModal(); return; }
+  editQId = null;
+  $("qEditTitle").textContent = t("qNewTitle");
+  $("qNum").value = "Q-" + String(db.nextQNum).padStart(4,"0");
+  $("qDate").value = today(); $("qValid").value = addDays(today(),30);
+  $("qCust").value=""; $("qCustPhone").value=""; $("qCustAddr").value=""; $("qCustEmail").value="";
+  $("qVat").checked = false; $("qDeposit").value = 30;
+  $("qNotes").value = bankLine();
+  $("qLinesBody").innerHTML = "";
+  addQLine(); renderQEditor();
+  go("qedit");
+}
+function editQuote(id){
+  const q = db.quotes.find(x=>x.id===id); if(!q) return;
+  editQId = id;
+  $("qEditTitle").textContent = t("qEditTitle")+" "+q.num;
+  $("qNum").value=q.num; $("qDate").value=q.date||""; $("qValid").value=q.valid||"";
+  $("qCust").value=q.cust||""; $("qCustPhone").value=q.custPhone||"";
+  $("qCustAddr").value=q.custAddr||""; $("qCustEmail").value=q.custEmail||"";
+  $("qVat").checked=!!q.vat; $("qDeposit").value=q.deposit??30; $("qNotes").value=q.notes||"";
+  $("qLinesBody").innerHTML="";
+  (q.lines&&q.lines.length?q.lines:[{}]).forEach(l=>addQLine(l));
+  renderQEditor();
+  go("qedit");
+}
+function addQLine(l){
+  l = l||{};
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td><input class="ld" placeholder="${esc(t("linePh"))}" value="${esc(l.desc||"")}"></td>
+    <td style="width:70px"><input class="lq" type="number" min="0" step="0.5" value="${l.qty??1}" style="text-align:right"></td>
+    <td style="width:100px"><input class="lr" type="number" min="0" step="0.01" value="${l.rate??""}" placeholder="0.00" style="text-align:right"></td>
+    <td class="rm"><button class="rm" title="Remove" onclick="this.closest('tr').remove();renderQEditor()">✕</button></td>`;
+  tr.querySelector(".lq").addEventListener("input", renderQEditor);
+  tr.querySelector(".lr").addEventListener("input", renderQEditor);
+  $("qLinesBody").appendChild(tr);
+  renderQEditor();
+}
+function readQLines(){
+  return [...$("qLinesBody").querySelectorAll("tr")].map(tr=>({
+    desc: tr.querySelector(".ld").value.trim(),
+    qty: +tr.querySelector(".lq").value||0,
+    rate: +tr.querySelector(".lr").value||0
+  })).filter(l=>l.desc||l.qty||l.rate);
+}
+function renderQEditor(){
+  const sub = readQLines().reduce((s,l)=>s+l.qty*l.rate,0);
+  const vat = $("qVat").checked ? sub*0.2 : 0;
+  const tot = sub+vat;
+  const dep = tot * ((+$("qDeposit").value||0)/100);
+  $("qSub").textContent = money(sub);
+  $("qVatAmt").textContent = money(vat);
+  $("qTot").textContent = money(tot);
+  $("qDepAmt").textContent = money(dep);
+  $("qVatRow").style.display = vat? "" : "none";
+}
+function saveQuote(approve){
+  const cust = $("qCust").value.trim();
+  if(!cust){ toast(t("needCust")); $("qCust").focus(); return; }
+  const lines = readQLines();
+  if(!lines.length){ toast(t("needLine")); return; }
+  const q = {
+    id: editQId || ("q"+Date.now()+Math.floor(Math.random()*999)),
+    num: $("qNum").value.trim() || ("Q-"+String(db.nextQNum).padStart(4,"0")),
+    date: $("qDate").value, valid: $("qValid").value,
+    cust, custPhone:$("qCustPhone").value.trim(), custAddr:$("qCustAddr").value.trim(),
+    custEmail:$("qCustEmail").value.trim(),
+    lines, vat:$("qVat").checked, deposit:+$("qDeposit").value||0,
+    notes:$("qNotes").value.trim(),
+    status: editQId ? (db.quotes.find(x=>x.id===editQId)||{}).status || "draft" : "draft"
+  };
+  const existing = db.quotes.findIndex(x=>x.id===q.id);
+  if(existing>=0){ db.quotes[existing] = q; }
+  else {
+    db.quotes.push(q);
+    const n = parseInt(($("qNum").value.match(/(\d+)\s*$/)||[])[1]||0,10);
+    if(n>=db.nextQNum) db.nextQNum = n+1;
+  }
+  save();
+  if(approve){
+    if(q.status==="converted"){ toast(t("qAlreadyInv")||"Already turned into an invoice"); return; }
+    quoteToInvoice(q);
+  } else {
+    toast(t("qSaved"));
+    go("quotes");
+  }
+}
+function quoteToInvoice(q){
+  const inv = {
+    id: "i"+Date.now()+Math.floor(Math.random()*999),
+    num: "INV-" + String(db.nextNum).padStart(4,"0"),
+    date: today(), due: q.valid || addDays(today(),30),
+    cust:q.cust, custPhone:q.custPhone||"", custAddr:q.custAddr||"", custEmail:q.custEmail||"",
+    lines: q.lines.map(l=>({...l})),
+    vat: !!q.vat,
+    notes: q.notes||"",
+    payUrl: "",
+    status: "draft",
+    fromQuote: q.id
+  };
+  db.invoices.push(inv);
+  const n = parseInt((inv.num.match(/(\d+)\s*$/)||[])[1]||0,10);
+  if(n>=db.nextNum) db.nextNum = n+1;
+  const qq = db.quotes.find(x=>x.id===q.id);
+  if(qq){ qq.status = "converted"; qq.invId = inv.id; }
+  save();
+  toast(t("qConverted"));
+  openDoc(inv.id);
 }
 
 /* ---------- customers ---------- */
@@ -2594,7 +2799,7 @@ function importData(input){
       const d = JSON.parse(r.result);
       if(!Array.isArray(d.invoices)) throw 0;
       const prevLic = db.license, prevTrial = db.trialStart;
-      db = d; db.invoices = db.invoices||[]; db.expenses = db.expenses||[]; db.settings = db.settings||{}; db.nextNum = db.nextNum||1;
+      db = d; db.invoices = db.invoices||[]; db.quotes = db.quotes||[]; db.expenses = db.expenses||[]; db.settings = db.settings||{}; db.nextNum = db.nextNum||1; db.nextQNum = db.nextQNum||1;
       db.lang = (db.lang==="uk"||db.lang==="pl") ? db.lang : "en";
       db.currency = CURRENCIES[db.currency] ? db.currency : "GBP";
       if(!db.license) db.license = prevLic;          /* restoring a backup must not wipe a paid licence */
@@ -2761,9 +2966,11 @@ function jiAdopt(cloudData, cloudAt){
   const prevLic = db.license, prevTrial = db.trialStart;
   db = cloudData;
   db.invoices = Array.isArray(db.invoices) ? db.invoices : [];
+  db.quotes = Array.isArray(db.quotes) ? db.quotes : [];
   db.expenses = Array.isArray(db.expenses) ? db.expenses : [];
   db.settings = db.settings || {};
   db.nextNum = db.nextNum || 1;
+  db.nextQNum = db.nextQNum || 1;
   db.lang = (db.lang==="uk"||db.lang==="pl") ? db.lang : "en";
   db.currency = CURRENCIES[db.currency] ? db.currency : "GBP";
   if(!db.license) db.license = prevLic;
