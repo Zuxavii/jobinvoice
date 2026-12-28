@@ -93,7 +93,7 @@
     .rv{opacity:1;transform:none;transition:none}
     .mock-card,.stamp,.mock-qr{animation:none}
     .stamp{opacity:1}
-    .plan:hover,.sbc:hover,.tstep:hover .phone{transform:none;box-shadow:none}
+    .plan:hover,.sbc:hover{transform:none;box-shadow:none}
     .faq summary::after{transition:none}
   }
 
@@ -102,16 +102,14 @@
   .oneline b{font-size:22px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;vertical-align:-2px;margin-right:4px}
   .srcnote{margin:4px 0 0;text-align:center;color:var(--mut);font-size:12px}
 
-  /* app tour — four phone frames, the flow of a job */
-  .tour{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:36px 0 0}
-  @media(max-width:980px){.tour{grid-template-columns:1fr 1fr}}
-  @media(max-width:600px){.tour{grid-template-columns:1fr;max-width:300px;margin-left:auto;margin-right:auto}}
-  .tstep{display:flex;flex-direction:column}
-  .phone{border:1px solid var(--line);border-radius:26px;overflow:hidden;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .3s var(--ease),border-color .3s}
-  .tstep:hover .phone{transform:translateY(-5px);border-color:rgba(255,176,32,.45)}
-  .phone img{display:block;width:100%;height:auto}
-  .tstep .no{margin-top:14px;font:700 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--acc);letter-spacing:1.5px}
-  .tstep h3{margin:7px 0 5px;font-size:16.5px}
+  /* app tour — four steps as plain columns, no frames */
+  .tour{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin:36px 0 0}
+  @media(max-width:860px){.tour{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.tour{grid-template-columns:1fr;gap:22px}}
+  .tstep{position:relative;border-top:1px solid var(--line);padding-top:16px}
+  .tstep::before{content:"";position:absolute;top:-1px;left:0;width:44px;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+  .tstep .no{font:700 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--acc);letter-spacing:1.5px}
+  .tstep h3{margin:9px 0 6px;font-size:16.5px}
   .tstep p{margin:0;color:var(--mut);font-size:14px}
 
   /* under the tour: quotes, VAT, offline */
@@ -235,12 +233,12 @@
   <section id="tour">
     <span class="kicker rv">The app</span>
     <h2 class="rv">Four steps. About a minute per job.</h2>
-    <p class="lead rv">Real screens from the app — open it, add your details once, and the next invoice is almost typing.</p>
+    <p class="lead rv">Open it, add your details once, and the next invoice is almost typing.</p>
     <div class="tour">
-      <div class="tstep rv"><div class="phone"><img src="/img/shot-dash.jpg" alt="JobInvoice dashboard: what's owed, an overdue invoice with a chase button, paid-this-month total and the VAT quarter" width="390" height="844" loading="lazy"></div><span class="no">STEP 1</span><h3>Open the app</h3><p>No sign-up wall — tap "Continue without account" and you're in. The dashboard shows what's owed at a glance.</p></div>
-      <div class="tstep rv d1"><div class="phone"><img src="/img/shot-details.jpg" alt="Account screen with business name, trade and sort code filled in" width="390" height="844" loading="lazy"></div><span class="no">STEP 2</span><h3>Add your details once</h3><p>Business name, trade, bank details — two minutes, then every invoice you write is ready to go.</p></div>
-      <div class="tstep rv d2"><div class="phone"><img src="/img/shot-invoice.jpg" alt="Invoice with itemised lines for a garden office rewire and a live total" width="390" height="844" loading="lazy"></div><span class="no">STEP 3</span><h3>Write the invoice</h3><p>Add lines as qty × rate, tick VAT if you're registered. Totals update as you type — it looks like a business, not a favour.</p></div>
-      <div class="tstep rv d3"><div class="phone"><img src="/img/shot-send.jpg" alt="Sent invoice showing the VAT line, bank transfer details and a pre-written chase message" width="390" height="844" loading="lazy"></div><span class="no">STEP 4</span><h3>Send it &amp; get paid</h3><p>Email or share it; the customer scans the QR and pays. Gone quiet? JobInvoice writes the chase for you.</p></div>
+      <div class="tstep rv"><span class="no">STEP 1</span><h3>Open the app</h3><p>No sign-up wall — tap "Continue without account" and you're in. The dashboard shows what's owed at a glance.</p></div>
+      <div class="tstep rv d1"><span class="no">STEP 2</span><h3>Add your details once</h3><p>Business name, trade, bank details — two minutes, then every invoice you write is ready to go.</p></div>
+      <div class="tstep rv d2"><span class="no">STEP 3</span><h3>Write the invoice</h3><p>Add lines as qty × rate, tick VAT if you're registered. Totals update as you type — it looks like a business, not a favour.</p></div>
+      <div class="tstep rv d3"><span class="no">STEP 4</span><h3>Send it &amp; get paid</h3><p>Email or share it; the customer scans the QR and pays. Gone quiet? JobInvoice writes the chase for you.</p></div>
     </div>
 
     <div class="subband">
