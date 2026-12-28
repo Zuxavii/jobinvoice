@@ -94,7 +94,8 @@
     .mock-card,.stamp,.mock-qr{animation:none}
     .stamp{opacity:1}
     .steps::before{transform:none;transition:none}
-    .card:hover,.stat:hover,.card:hover .e{transform:none;box-shadow:none}
+    .card:hover,.stat:hover,.plan:hover,.card:hover .e{transform:none;box-shadow:none}
+    .faq summary::after{transition:none}
   }
 
   /* stats */
@@ -135,23 +136,42 @@
     .node{margin-bottom:0}
   }
 
-  /* comparison table */
-  .compare{overflow-x:auto;border:1px solid var(--line);border-radius:16px;margin:22px 0}
-  table{width:100%;border-collapse:collapse;min-width:640px;background:var(--panel)}
-  th,td{padding:14px 18px;text-align:left;font-size:14.5px;border-bottom:1px solid var(--line)}
-  th{color:var(--mut);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1px}
-  td{color:var(--ink)}
-  td .mut{color:var(--mut);font-size:13px;display:block}
-  tr:last-child td{border-bottom:0}
-  .col-ji{background:rgba(255,176,32,.07)}
-  th.col-ji{color:var(--acc)}
-  .price-big{font-weight:900;font-size:17px}
-  .price-big small{font-weight:500;color:var(--mut);font-size:12.5px}
-  .tag{display:inline-block;background:rgba(52,211,153,.14);color:var(--green);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px}
-  .tag.red{background:rgba(248,113,113,.12);color:var(--red)}
-  .compare-note{color:var(--mut);font-size:13px;margin-top:10px}
-  .compare-note a{color:var(--mut);display:inline-block;padding:4px 6px;border-radius:6px}
-  .compare-note a:hover{color:var(--ink);background:var(--panel)}
+  /* trust strip */
+  .trust{border-block:1px solid var(--line)}
+  .trust .row{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:center;padding:15px 0;color:var(--mut);font-size:14px}
+  .trust b{color:var(--ink);font-weight:700}
+
+  /* pricing plans */
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 0}
+  @media(max-width:760px){.plans{grid-template-columns:1fr}}
+  .plan{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+  .plan:hover{transform:translateY(-3px);border-color:rgba(255,176,32,.45);box-shadow:0 14px 30px rgba(0,0,0,.3)}
+  .plan.best{border-color:rgba(255,176,32,.55);background:linear-gradient(180deg,rgba(255,176,32,.06),rgba(255,176,32,.02)),var(--panel)}
+  .plan .pt{font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+  .plan.best .pt{color:var(--acc)}
+  .plan .pp{font-size:40px;font-weight:900;letter-spacing:-1px;margin:12px 0 2px}
+  .plan .pp small{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0}
+  .plan .ps{color:var(--mut);font-size:13.5px;margin:0 0 16px}
+  .plan ul{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:9px}
+  .plan li{color:var(--mut);font-size:14.5px;padding-left:26px;position:relative}
+  .plan li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:800}
+  .plan .btn{margin-top:auto;text-align:center}
+  .save{display:inline-block;background:rgba(52,211,153,.14);color:var(--green);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;margin-left:8px;vertical-align:middle;letter-spacing:0}
+  .cheaper{margin:22px 0 0;font-size:17px}
+  .cheaper b{background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .src-note{color:var(--mut);font-size:12.5px;margin-top:8px}
+  .src-note a{color:var(--mut);padding:6px 5px;display:inline-block}
+  .src-note a:hover{color:var(--ink)}
+
+  /* faq */
+  .faq{max-width:760px;margin:20px auto 0;display:grid;gap:10px}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 20px;transition:border-color .25s}
+  .faq details[open]{border-color:rgba(255,176,32,.4)}
+  .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;font-weight:700;font-size:15.5px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";color:var(--acc);font-size:20px;font-weight:600;transition:transform .25s var(--ease)}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq details p{margin:0 0 16px;color:var(--mut);font-size:14.5px;max-width:640px}
 
 
 
@@ -174,6 +194,7 @@
     <a href="#why">Why it matters</a>
     <a href="#features">Features</a>
     <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
     <a class="btn small" href="/app.html?tour=1">Open the app</a>
   </nav>
 </div></header>
@@ -204,7 +225,17 @@
       <div class="mock-qr"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#fff"/><g fill="#111"><rect x="6" y="6" width="26" height="26"/><rect x="12" y="12" width="14" height="14" fill="#fff"/><rect x="16" y="16" width="6" height="6"/><rect x="68" y="6" width="26" height="26"/><rect x="74" y="12" width="14" height="14" fill="#fff"/><rect x="78" y="16" width="6" height="6"/><rect x="6" y="68" width="26" height="26"/><rect x="12" y="74" width="14" height="14" fill="#fff"/><rect x="16" y="78" width="6" height="6"/><rect x="40" y="8" width="6" height="6"/><rect x="40" y="20" width="6" height="6"/><rect x="52" y="14" width="6" height="6"/><rect x="8" y="40" width="6" height="6"/><rect x="20" y="46" width="6" height="6"/><rect x="34" y="38" width="6" height="6"/><rect x="46" y="44" width="6" height="6"/><rect x="58" y="38" width="6" height="6"/><rect x="70" y="46" width="6" height="6"/><rect x="84" y="40" width="6" height="6"/><rect x="40" y="58" width="6" height="6"/><rect x="52" y="64" width="6" height="6"/><rect x="40" y="76" width="6" height="6"/><rect x="58" y="72" width="6" height="6"/><rect x="66" y="60" width="6" height="6"/><rect x="78" y="68" width="6" height="6"/><rect x="86" y="58" width="6" height="6"/><rect x="64" y="84" width="6" height="6"/><rect x="76" y="88" width="6" height="6"/><rect x="88" y="80" width="6" height="6"/></g></svg></div>
     </div>
   </section>
+</div>
 
+<div class="trust rv"><div class="wrap row">
+  <span><b>No account</b> needed to try</span>
+  <span><b>No card</b> for the trial</span>
+  <span><b>Works offline</b>, syncs later</span>
+  <span><b>Unlimited</b> invoices</span>
+  <span><b>Pay-by-QR</b> on every invoice</span>
+</div></div>
+
+<div class="wrap">
   <section class="problem" id="why">
     <span class="kicker rv">Why this matters</span>
     <h2 class="rv">The job's done. Now the hard part: getting paid.</h2>
@@ -255,61 +286,48 @@
   </section>
 
   <section id="pricing">
-    <span class="kicker rv">The cost comparison</span>
-    <h2 class="rv">You don't need an accounting suite. You need to get paid.</h2>
-    <p class="lead rv">Xero, QuickBooks and FreeAgent are proper accounting packages — built for bookkeepers, priced for them. If all you do is invoice and chase, here's what that costs you a year:</p>
-    <div class="compare rv">
-      <table>
-        <thead><tr>
-          <th>What you get</th>
-          <th class="col-ji">JobInvoice <span class="tag">Best value</span></th>
-          <th>QuickBooks</th>
-          <th>Xero</th>
-          <th>FreeAgent</th>
-        </tr></thead>
-        <tbody>
-          <tr>
-            <td>Cost per month<span class="mut">once any intro discount ends</span></td>
-            <td class="col-ji"><span class="price-big">£3.99</span> <small>or £39.90/yr ≈ £3.33/mo</small></td>
-            <td><span class="price-big">£10+</span> <small>Sole Trader plan</small></td>
-            <td><span class="price-big">£18+</span> <small>Ignite, capped at 20 invoices/mo</small></td>
-            <td><span class="price-big">£19</span> <small>Sole Trader</small></td>
-          </tr>
-          <tr>
-            <td>Cost per year</td>
-            <td class="col-ji"><b>£47.88</b> <span class="tag">~£48</span></td>
-            <td>£120+</td>
-            <td>£216+</td>
-            <td>£228</td>
-          </tr>
-          <tr>
-            <td>Invoice limits</td>
-            <td class="col-ji">None. Unlimited.</td>
-            <td>Unlimited (entry plan)</td>
-            <td>20/month on entry plan <span class="tag red">capped</span></td>
-            <td>Unlimited</td>
-          </tr>
-          <tr>
-            <td>Pay-by-QR on every invoice</td>
-            <td class="col-ji">✓</td><td>—</td><td>—</td><td>—</td>
-          </tr>
-          <tr>
-            <td>Writes your chasing reminders</td>
-            <td class="col-ji">✓</td><td>—</td><td>—</td><td>—</td>
-          </tr>
-          <tr>
-            <td>Works offline, on your phone</td>
-            <td class="col-ji">✓</td><td>—</td><td>—</td><td>—</td>
-          </tr>
-          <tr>
-            <td>Setup time</td>
-            <td class="col-ji">~2 minutes</td><td>Hours</td><td>Hours</td><td>Hours</td>
-          </tr>
-        </tbody>
-      </table>
+    <span class="kicker rv">Pricing</span>
+    <h2 class="rv">Simple pricing. Cancel anytime.</h2>
+    <p class="lead rv">14 days free, no card. Then pick monthly or yearly — same app, same unlimited invoices.</p>
+    <div class="plans">
+      <div class="plan rv d1">
+        <div class="pt">Monthly</div>
+        <div class="pp">£3.99 <small>/month</small></div>
+        <p class="ps">Billed monthly, cancel anytime.</p>
+        <ul>
+          <li>Unlimited invoices, VAT &amp; deposits</li>
+          <li>Pay-by-QR on every invoice</li>
+          <li>Automatic chasing reminders</li>
+          <li>Works offline, installs to home screen</li>
+        </ul>
+        <a class="btn ghost" href="/app.html?tour=1">Start free trial</a>
+      </div>
+      <div class="plan best rv d2">
+        <div class="pt">Yearly <span class="save">save 17%</span></div>
+        <div class="pp">£39.90 <small>/year</small></div>
+        <p class="ps">Works out at £3.33/month. Cancel anytime.</p>
+        <ul>
+          <li>Everything in Monthly</li>
+          <li>About £48 a year, all-in</li>
+          <li>14 days free to try it first</li>
+        </ul>
+        <a class="btn" href="/app.html?tour=1">Start free trial</a>
+      </div>
     </div>
-    <p class="compare-note rv">Competitor list prices checked September 2026 from vendor pricing pages (excl. VAT). Full accounting features — payroll, bank feeds, tax filings — are what you're paying for in those plans; if you need them, you need them. If you just need invoices that get paid, you're paying 3–6× more for the same outcome. <a href="https://www.xero.com/uk/pricing-plans/" rel="noopener">Xero</a> · <a href="https://quickbooks.intuit.com/uk/pricing/" rel="noopener">QuickBooks</a> · <a href="https://www.freeagent.com/pricing/" rel="noopener">FreeAgent</a></p>
-    <p class="lead rv" style="margin-top:18px"><b>The real comparison:</b> one unpaid £500 invoice costs you 12 years of JobInvoice. The chasing is what pays for it.</p>
+    <p class="cheaper rv">That's <b>60–80% cheaper</b> than the big accounting suites — you're paying for invoicing, not a bookkeeper's office.</p>
+    <p class="src-note rv">vs vendor list prices: QuickBooks £10+, Xero £18+, FreeAgent £19 (checked Sept 2026 — <a href="https://quickbooks.intuit.com/uk/pricing/" rel="noopener">QuickBooks</a> · <a href="https://www.xero.com/uk/pricing-plans/" rel="noopener">Xero</a> · <a href="https://www.freeagent.com/pricing/" rel="noopener">FreeAgent</a>).</p>
+  </section>
+
+  <section id="faq">
+    <span class="kicker rv">Questions</span>
+    <h2 class="rv">The things people ask before switching.</h2>
+    <div class="faq">
+      <details class="rv"><summary>Do I need an account to try it?</summary><p>No. Open the app and tap "Continue without account" — you can write, send and get paid straight away. Sign in with Google only if you want your data backed up.</p></details>
+      <details class="rv"><summary>How does pay-by-QR actually work?</summary><p>Every invoice carries a QR code with your bank details. The customer scans it, their banking app opens with the payment ready — money lands straight in your account. No card fees, no middleman holding it.</p></details>
+      <details class="rv"><summary>What happens if a customer goes quiet?</summary><p>The dashboard lists everything unpaid, and JobInvoice writes the polite-but-firm reminder for you. One tap to send — the chase actually happens.</p></details>
+      <details class="rv"><summary>Does it work with no signal?</summary><p>Yes. Everything saves on your phone and syncs when you're back online. It also installs to your home screen like a real app.</p></details>
+      <details class="rv"><summary>Is VAT handled properly?</summary><p>Tick VAT if you're registered and totals recalculate as you type — deposits, partial payments and itemised lines included, so your paperwork is audit-ready.</p></details>
+    </div>
   </section>
 
   <section class="qr-block">
@@ -317,6 +335,8 @@
     <h2 class="rv">On your home screen in one scan.</h2>
     <p class="lead rv" style="margin:0 auto">Point your phone's camera at the code — JobInvoice opens and installs like a real app.</p>
     <img class="rv" src="/qr.png" alt="QR code — scan to open JobInvoice on your phone" width="220" height="220" loading="lazy">
+    <div class="cta-row rv" style="justify-content:center;margin-top:24px"><a class="btn" href="/app.html?tour=1">Start — free for 14 days</a></div>
+    <div class="cta-note rv" style="margin-top:10px">No account needed to try · No card for the trial</div>
   </section>
 </div>
 
