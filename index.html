@@ -94,7 +94,8 @@
     .mock-card,.stamp,.mock-qr{animation:none}
     .stamp{opacity:1}
     .steps::before{transform:none;transition:none}
-    .card:hover,.stat:hover,.plan:hover,.card:hover .e{transform:none;box-shadow:none}
+    .stat:hover,.plan:hover{transform:none;box-shadow:none}
+    .line:hover .e{transform:none}
     .faq summary::after{transition:none}
   }
 
@@ -107,17 +108,20 @@
   .stat p{margin:6px 0 0;color:var(--mut);font-size:14.5px}
   .stat .src{display:block;margin-top:10px;font-size:12px;color:var(--mut)}
 
-  /* feature grid */
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
-  @media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}
-  @media(max-width:620px){.grid{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
-  /* one hover language for every surface */
-  .card:hover,.stat:hover{transform:translateY(-3px);border-color:rgba(255,176,32,.45);box-shadow:0 14px 30px rgba(0,0,0,.3)}
-  .card .e{width:46px;height:46px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:22px;margin-bottom:14px;transition:transform .3s var(--ease),border-color .3s}
-  .card:hover .e{transform:scale(1.07);border-color:rgba(255,176,32,.5)}
-  .card h3{margin:10px 0 6px;font-size:17px}
-  .card p{margin:0;color:var(--mut);font-size:14.5px}
+  /* feature ledger — invoice line-item rows, deliberately NOT a second card grid */
+  .lines{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;margin:26px 0 0}
+  .line{display:grid;grid-template-columns:46px minmax(180px,220px) 1fr auto;gap:18px;align-items:start;padding:16px 24px;border-top:1px solid var(--line);transition:background .25s var(--ease)}
+  .line:first-child{border-top:0}
+  .line:hover{background:rgba(255,176,32,.045)}
+  .line .e{width:46px;height:46px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:22px;transition:transform .3s var(--ease),border-color .3s}
+  .line:hover .e{transform:scale(1.07);border-color:rgba(255,176,32,.5)}
+  .line h3{margin:2px 0 0;font-size:16.5px}
+  .line p{margin:2px 0 0;color:var(--mut);font-size:14.5px}
+  .line .n{font:700 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--mut);letter-spacing:1.5px;padding-top:9px;transition:color .25s}
+  .line:hover .n{color:var(--acc)}
+  /* one hover language for the lifted surfaces */
+  .stat:hover{transform:translateY(-3px);border-color:rgba(255,176,32,.45);box-shadow:0 14px 30px rgba(0,0,0,.3)}
+  @media(max-width:760px){.line{grid-template-columns:46px 1fr;padding:15px 18px;gap:14px}.line p{grid-column:2}.line .n{display:none}}
 
   /* steps — connected timeline */
   .steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:40px 0 6px}
@@ -264,13 +268,13 @@
     <span class="kicker rv">What it does</span>
     <h2 class="rv">One app for the whole money side of the job.</h2>
     <p class="lead rv">From the last screw to the last payment — no spreadsheets, no accounting degree, no drive home to do admin.</p>
-    <div class="grid">
-      <div class="card rv"><div class="e">🧾</div><h3>Writes the invoice</h3><p>Whatever you charge for — time, materials, deposits — itemised line by line. VAT recalculates itself. Looks like a business, not a favour.</p></div>
-      <div class="card rv d1"><div class="e">📲</div><h3>Sends it on the spot</h3><p>Email it straight from the app, or share a link the customer can open on their phone. No printing, no drive home, no "I'll send it later".</p></div>
-      <div class="card rv d2"><div class="e">💷</div><h3>Gets you paid</h3><p>Every invoice carries a QR code with your bank details — the customer scans, their banking app opens, paid. No card fees, no middleman.</p></div>
-      <div class="card rv"><div class="e">🔔</div><h3>Chases what's owed</h3><p>Unpaid invoice? The dashboard lists what's waiting and writes the polite-but-firm reminder for you. The chase actually happens.</p></div>
-      <div class="card rv d1"><div class="e">📊</div><h3>Keeps the books</h3><p>Who's owed, paid this month, VAT quarter — all on one dashboard. Your future accountant will nod.</p></div>
-      <div class="card rv d2"><div class="e">📴</div><h3>Works anywhere</h3><p>No signal? It all saves on your phone and syncs when you're back online. Installs to your home screen like a real app.</p></div>
+    <div class="lines rv">
+      <div class="line"><span class="e">🧾</span><h3>Writes the invoice</h3><p>Whatever you charge for — time, materials, deposits — itemised line by line. VAT recalculates itself. Looks like a business, not a favour.</p><span class="n">01</span></div>
+      <div class="line"><span class="e">📲</span><h3>Sends it on the spot</h3><p>Email it straight from the app, or share a link the customer can open on their phone. No printing, no drive home, no "I'll send it later".</p><span class="n">02</span></div>
+      <div class="line"><span class="e">💷</span><h3>Gets you paid</h3><p>Every invoice carries a QR code with your bank details — the customer scans, their banking app opens, paid. No card fees, no middleman.</p><span class="n">03</span></div>
+      <div class="line"><span class="e">🔔</span><h3>Chases what's owed</h3><p>Unpaid invoice? The dashboard lists what's waiting and writes the polite-but-firm reminder for you. The chase actually happens.</p><span class="n">04</span></div>
+      <div class="line"><span class="e">📊</span><h3>Keeps the books</h3><p>Who's owed, paid this month, VAT quarter — all on one dashboard. Your future accountant will nod.</p><span class="n">05</span></div>
+      <div class="line"><span class="e">📴</span><h3>Works anywhere</h3><p>No signal? It all saves on your phone and syncs when you're back online. Installs to your home screen like a real app.</p><span class="n">06</span></div>
     </div>
   </section>
 
