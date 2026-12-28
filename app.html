@@ -32,6 +32,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     --text:#eef2f6; --muted:#8d9aa9; --accent:#ffb020; --accent2:#ff8a00;
     --green:#34d399; --red:#f87171; --blue:#60a5fa;
     --radius:16px;
+    --ease:cubic-bezier(.22,.9,.32,1);
   }
   *{box-sizing:border-box; margin:0; padding:0}
   html{-webkit-text-size-adjust:100%}
@@ -42,7 +43,15 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     color:var(--text);
     font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
     min-height:100vh;
+    color-scheme:dark;
+    -webkit-font-smoothing:antialiased;
   }
+  body.lightMode{color-scheme:light}
+  ::selection{background:rgba(255,176,32,.32)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#2a3644;border-radius:99px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-thumb:hover{background:#3a4a5c}
+  ::-webkit-scrollbar-track{background:transparent}
   .wrap{max-width:900px; margin:0 auto; padding:16px 16px 96px}
   a{color:var(--blue)}
   button{font:inherit; cursor:pointer; transition:.15s}
@@ -292,7 +301,8 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     padding:16px 24px; font-weight:800; font-size:1rem;
     box-shadow:0 8px 24px rgba(255,140,0,.4);
   }
-  .fab:hover{filter:brightness(1.06)}
+  .fab:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 10px 26px rgba(255,150,20,.45)}
+  .fab:active{transform:translateY(0) scale(.97)}
 
   .modal{
     position:fixed; inset:0; z-index:70; display:none; place-items:center;
@@ -383,6 +393,44 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     .toast{bottom:calc(128px + env(safe-area-inset-bottom))}
     #tutBar{bottom:calc(78px + env(safe-area-inset-bottom))}
     .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  }
+
+  /* ---------- smoothness pass: entrances, hovers, glass ---------- */
+  /* modals: backdrop fades, card pops up — plays whenever .modal.on appears */
+  .modal.on{animation:fadeIn .18s ease}
+  .modal.on .modal-card{animation:popUp .28s var(--ease)}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes popUp{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+  /* toast slides up into place */
+  .toast{animation:toastIn .28s var(--ease)}
+  @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+  /* cards & tiles lift gently on hover */
+  .card{transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+  .card:hover{transform:translateY(-2px);border-color:rgba(255,176,32,.28);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+  .tile{transition:transform .25s var(--ease),border-color .25s}
+  .tile:hover{transform:translateY(-2px);border-color:rgba(255,176,32,.28)}
+  .inv{transition:border-color .2s,transform .2s var(--ease),box-shadow .2s}
+  .hero-btn{transition:transform .2s var(--ease),filter .2s,box-shadow .2s}
+  .hero-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(255,150,20,.35)}
+  /* glassy mobile bottom nav */
+  @media (max-width:640px){
+    nav.bottomnav{
+      background:rgba(20,26,34,.88);
+      backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    }
+    nav.bottomnav button{transition:color .2s,transform .15s var(--ease)}
+    nav.bottomnav button:active{transform:scale(.92)}
+  }
+  /* desktop: gentle fade when switching views (mobile uses the swipe slide instead) */
+  @media (hover:hover) and (pointer:fine){
+    .view.on{animation:viewIn .28s var(--ease)}
+    @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  }
+  /* respect reduced motion everywhere */
+  @media (prefers-reduced-motion:reduce){
+    .modal.on,.modal.on .modal-card,.toast,.view.on{animation:none}
+    .card:hover,.tile:hover,.inv:hover,.fab:hover,.hero-btn:hover{transform:none}
+    *{transition-duration:.01ms !important}
   }
 </style>
 </head>
@@ -929,7 +977,7 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSION = "1.42";
+const VERSION = "1.43";
 /* email sending lives on the Netlify function (subdomain), so it keeps working
    even though the static app is hosted on GitHub Pages */
 const JI_SEND_URL = "https://jobinvoice.netlify.app/.netlify/functions/send-invoice";
