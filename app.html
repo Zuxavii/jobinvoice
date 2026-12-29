@@ -443,14 +443,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       <div id="bizTag" data-i18n="bizDefault">Your business</div>
     </a>
     <span class="hacts" style="display:flex; gap:8px; align-items:center; flex-shrink:0">
-      <span class="hdrop" id="langDrop">
-        <button class="btn small hdrbtn" id="langBtn" title="Language" aria-label="Change language"></button>
-        <div class="dropmenu" id="langMenu"></div>
-      </span>
-      <span class="hdrop" id="curDrop">
-        <button class="btn small hdrbtn" id="curBtn" title="Currency" aria-label="Change currency"></button>
-        <div class="dropmenu" id="curMenu"></div>
-      </span>
+
       <button class="btn small hdrbtn" id="themeBtn" title="Switch light/dark" aria-label="Switch light/dark">☀️</button>
       <button class="btn small hdrbtn" id="installBtn" onclick="doInstall()" title="Install app" aria-label="Install app">📲</button>
     </span>
@@ -3076,10 +3069,8 @@ $("themeBtn").onclick = ()=>{ db.theme = db.theme==="light" ? "dark" : "light"; 
 applyTheme();
 applyLang();
 fillSettings();
-buildLangMenu(); buildCurMenu(); buildLangCurSelects();
+buildLangCurSelects();
 updateLangBtn(); updateCurBtn();
-wireDrop("langBtn","langDrop");
-wireDrop("curBtn","curDrop");
 document.addEventListener("click", closeDrops);
 $("verTag").textContent = "JobInvoice v"+VERSION;
 /* Stripe sends the customer back here with ?paid=... (or #paid=...) after a successful payment */
