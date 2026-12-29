@@ -479,6 +479,13 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       <div class="st"><div class="lbl" data-i18n="paidMonth">Paid this month</div><div class="v ok" id="stPaid">£0.00</div></div>
       <div class="st"><div class="lbl" id="vatQLbl">VAT</div><div class="v" id="vatQVal">£0.00</div></div>
     </div>
+    <div id="overNudge" class="panel" style="display:none; margin-top:14px; border-left:4px solid var(--red)">
+      <b id="overNudgeT" style="color:var(--red)"></b>
+      <div id="overNudgeB" class="hint" style="margin:4px 0 0"></div>
+      <div class="btnrow" style="margin:12px 0 0">
+        <button class="btn small primary" id="overNudgeBtn" data-i18n="nudgeBtn">📣 Chase the oldest</button>
+      </div>
+    </div>
     <div class="dashgrid">
       <div class="panel">
         <h3 data-i18n="waiting">Waiting to be paid</h3>
@@ -663,6 +670,11 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
         <button class="btn" id="chaseEmail" data-i18n="chaseEm">✉ Chase by email</button>
         <button class="btn small" onclick="copyChase()" data-i18n="copyText">Copy text</button>
       </div>
+    </div>
+    <div id="lateSection" class="panel no-print" style="margin-top:16px; display:none">
+      <h3 data-i18n="lateTitle">⚖️ Late payment interest</h3>
+      <div id="lateBody" style="font-size:.92rem"></div>
+      <div class="hint" style="margin:10px 0 0" data-i18n="lateNote"></div>
     </div>
     <div id="paySection" class="panel no-print" style="margin-top:16px; display:none">
       <h3 data-i18n="paymentsTitle">Payments</h3>
@@ -1135,6 +1147,7 @@ en:{
   addExp:"+ Add expense", noExp:"No expenses yet — add materials or fuel costs to see your true profit.",
   expTitle:"Add expense", expDesc:"What was it for?", expCost:"Cost", costMonth:"This month", costAll:"All time", expView:"All costs →", expSaved:"Expense saved ✓", expDelQ:"Delete this expense?", expBad:"Enter a valid amount.", delExp:"Delete expense", expReceipt:"Receipt photo (optional)", expReceiptBtn:"Take photo or choose", expReceiptClear:"Remove", rcptTitle:"Receipt", rcptDownload:"Download", expRcptBad:"Sorry — couldn't read that photo.", expFull:"Storage is full — remove some older receipt photos.", installTitle:"📲 Install app", installBtn:"Install JobInvoice", installHint:"Put JobInvoice on your phone's home screen — it opens like a normal app, works offline, and your invoices stay with you.", installTitle2:"Install JobInvoice", installIos:"iPhone / iPad:", installStep1:"1. Tap the Share button (□ with an up arrow) in Safari's bar.", installStep2:"2. Scroll down and tap “Add to Home Screen”.", installStep3:"3. Tap “Add” — done!", installAnd:"Android / computer:", installAndSteps:"Tap the menu (⋮) in your browser and choose “Install app” or “Add to Home screen”.", installed:"App installed ✓", creditLine:"Made with JobInvoice — invoicing made simple · jobinvoice.co.uk", oeLine:"E. & O.E. — errors and omissions excepted. If you spot a mistake on this invoice, please let us know and we'll correct it promptly.", heroSee:"See which invoices", heroHide:"Hide",
   account:"Account & cloud backup", accEmail:"Email", accPass:"Password", nudgeTitle:"Back up your invoices", nudgeBody:"You're not signed in, so your invoices live only in this browser. Sign in free and they follow you to any device.", sortNew:"Newest first", sortDue:"Closest due date", sortStatus:"Unpaid first", sortPaid:"Paid first",
+  lateTitle:"⚖️ Late payment interest", lateDays:"Overdue by {d} days", lateInt:"Interest at {r}% p.a. (BoE base +8%)", lateComp:"Fixed compensation", lateClaimLbl:"You could claim", lateWait:"Interest & compensation become claimable 30 days after the due date — {d} days to go", lateNote:"Estimate under the UK Late Payment of Commercial Debts Act 1998 — applies to business-to-business invoices only. Check with your accountant before claiming.", nudgeT1:"{n} invoice overdue · {m}", nudgeTN:"{n} invoices overdue · {m}", nudgeB:"You could claim up to {m} in statutory interest and compensation.", nudgeB0:"Chase them now — interest becomes claimable 30 days after the due date.", nudgeBtn:"📣 Chase the oldest",
   accSignIn:"Sign in", accSignUp:"Create account", accSignOut:"Sign out", accSyncNow:"⟳ Sync now",
   accForgot:"Forgot password?", accSent:"Password reset email sent ✓",
   accHint:"Create an account to back up your invoices automatically — they'll be there if you change phone/PC or clear your browser.",
@@ -1239,6 +1252,7 @@ uk:{
   addExp:"+ Додати витрату", noExp:"Витрат поки немає — додайте матеріали чи пальне, щоб бачити справжній прибуток.",
   expTitle:"Додати витрату", expDesc:"На що?", expCost:"Вартість", costMonth:"Цього місяця", costAll:"За весь час", expView:"Усі витрати →", expSaved:"Витрату збережено ✓", expDelQ:"Видалити цю витрату?", expBad:"Введіть правильну суму.", delExp:"Видалити витрату", expReceipt:"Фото чека (необов'язково)", expReceiptBtn:"Зробити фото або вибрати", expReceiptClear:"Прибрати", rcptTitle:"Чек", rcptDownload:"Завантажити", expRcptBad:"Вибачте — не вдалося прочитати це фото.", expFull:"Сховище заповнене — видаліть старіші фото чеків.", installTitle:"📲 Встановити застосунок", installBtn:"Встановити JobInvoice", installHint:"Поставте JobInvoice на головний екран телефона — він відкривається як звичайний застосунок, працює без інтернету, і ваші рахунки завжди з вами.", installTitle2:"Встановити JobInvoice", installIos:"iPhone / iPad:", installStep1:"1. Торкніться кнопки Поділитися (□ зі стрілкою вгору) у Safari.", installStep2:"2. Прокрутіть вниз і торкніться «На початковий екран».", installStep3:"3. Торкніться «Додати» — готово!", installAnd:"Android / комп'ютер:", installAndSteps:"Торкніться меню (⋮) у браузері та виберіть «Встановити застосунок» або «Додати на головний екран».", installed:"Застосунок встановлено ✓", creditLine:"Створено в JobInvoice — безкоштовні рахунки для британських майстрів · jobinvoice.co.uk", oeLine:"E. & O.E. — помилки та неточності застережені. Якщо помітите помилку в рахунку, повідомте нас — виправимо якнайшвидше.", heroSee:"Які це рахунки", heroHide:"Сховати",
   account:"Акаунт та хмарна копія", accEmail:"Email", accPass:"Пароль", nudgeTitle:"Збережіть рахунки в хмарі", nudgeBody:"Ви не увійшли, тому рахунки зберігаються лише в цьому браузері. Увійдіть безкоштовно — і вони будуть з вами на будь-якому пристрої.", sortNew:"Найновіші", sortDue:"Найближчий термін", sortStatus:"Несплачені спершу", sortPaid:"Сплачені спершу",
+  lateTitle:"⚖️ Відсотки за прострочення", lateDays:"Прострочено на {d} дн.", lateInt:"Відсотки {r}% річних (базова ставка BoE +8%)", lateComp:"Фіксована компенсація", lateClaimLbl:"Ви можете претендувати на", lateWait:"Відсотки та компенсація стануть доступними через 30 днів після терміну — лишилося {d} дн.", lateNote:"Оцінка згідно із законом UK Late Payment of Commercial Debts Act 1998 — лише для рахунків між компаніями (B2B). Перед претензією порадьтеся з бухгалтером.", nudgeT1:"Прострочено {n} рахунок · {m}", nudgeTN:"Прострочено {n} рахунки · {m}", nudgeB:"Ви можете претендувати на {m} законних відсотків і компенсації.", nudgeB0:"Нагадайте про них зараз — відсотки доступні через 30 днів після терміну.", nudgeBtn:"📣 Нагадати найстарішому",
   accSignIn:"Увійти", accSignUp:"Створити акаунт", accSignOut:"Вийти", accSyncNow:"⟳ Синхронізувати",
   accForgot:"Забули пароль?", accSent:"Лист для скидання пароля надіслано ✓",
   accHint:"Створіть акаунт, щоб рахунки зберігались автоматично в хмарі — вони залишаться, якщо зміните телефон/ПК або очистите браузер.",
@@ -1343,6 +1357,7 @@ pl:{
   addExp:"+ Dodaj wydatek", noExp:"Brak wydatków — dodaj koszty materiałów lub paliwa, aby zobaczyć prawdziwy zysk.",
   expTitle:"Dodaj wydatek", expDesc:"Na co?", expCost:"Koszt", costMonth:"Ten miesiąc", costAll:"Wszystkie", expView:"Wszystkie wydatki →", expSaved:"Wydatek zapisany ✓", expDelQ:"Usunąć ten wydatek?", expBad:"Wpisz poprawną kwotę.", delExp:"Usuń wydatek", expReceipt:"Zdjęcie paragonu (opcjonalnie)", expReceiptBtn:"Zrób zdjęcie lub wybierz", expReceiptClear:"Usuń", rcptTitle:"Paragon", rcptDownload:"Pobierz", expRcptBad:"Niestety — nie udało się odczytać tego zdjęcia.", expFull:"Pamięć jest pełna — usuń starsze zdjęcia paragonów.", installTitle:"📲 Zainstaluj aplikację", installBtn:"Zainstaluj JobInvoice", installHint:"Umieść JobInvoice na ekranie głównym telefonu — otwiera się jak normalna aplikacja, działa bez internetu, a Twoje faktury zawsze są z Tobą.", installTitle2:"Zainstaluj JobInvoice", installIos:"iPhone / iPad:", installStep1:"1. Dotknij przycisku Udostępnij (□ ze strzałką w górę) na pasku Safari.", installStep2:"2. Przewiń w dół i dotknij „Do ekranu początkowego”.", installStep3:"3. Dotknij „Dodaj” — gotowe!", installAnd:"Android / komputer:", installAndSteps:"Dotknij menu (⋮) w przeglądarce i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.", installed:"Aplikacja zainstalowana ✓", creditLine:"Stworzone w JobInvoice — darmowe faktury dla brytyjskich rzemieślników · jobinvoice.co.uk", oeLine:"E. & O.E. — zastrzeżono błędy i przeoczenia. Jeśli zauważysz błąd na tej fakturze, daj nam znać — poprawimy go niezwłocznie.", heroSee:"Które faktury", heroHide:"Ukryj",
   account:"Konto i kopia w chmurze", accEmail:"E-mail", accPass:"Hasło", nudgeTitle:"Zrób kopię zapasową faktur", nudgeBody:"Nie jesteś zalogowany, więc faktury są tylko w tej przeglądarce. Zaloguj się za darmo — będą z Tobą na każdym urządzeniu.", sortNew:"Najnowsze", sortDue:"Najbliższy termin", sortStatus:"Niezapłacone najpierw", sortPaid:"Zapłacone najpierw",
+  lateTitle:"⚖️ Odsetki za opóźnienie", lateDays:"Zaległość: {d} dni", lateInt:"Odsetki {r}% rocznie (stopa Bazowa BoE +8%)", lateComp:"Ryczałtowa rekompensata", lateClaimLbl:"Możesz dochodzić", lateWait:"Odsetki i rekompensata staną się dochodalne po 30 dniach od terminu — zostało {d} dni", lateNote:"Szacunek na podstawie brytyjskiej ustawy Late Payment of Commercial Debts Act 1998 — dotyczy faktur międzyfirmowych (B2B). Przed dochodzeniem skonsultuj się z księgowym.", nudgeT1:"{n} zaległa faktura · {m}", nudgeTN:"{n} zaległe faktury · {m}", nudgeB:"Możesz dochodzić do {m} ustawowych odsetek i rekompensaty.", nudgeB0:"Przypomnij o nich teraz — odsetki będą dochodalne po 30 dniach od terminu.", nudgeBtn:"📣 Przypomnij najstarszej",
   accSignIn:"Zaloguj się", accSignUp:"Utwórz konto", accSignOut:"Wyloguj", accSyncNow:"⟳ Syncronizuj",
   accForgot:"Nie pamiętasz hasła?", accSent:"Wysłano e-mail z resetem hasła ✓",
   accHint:"Utwórz konto, aby faktury zapisywały się automatycznie w chmurze — zostaną na miejscu po zmianie telefonu/PC lub wyczyszczeniu przeglądarki.",
@@ -1617,6 +1632,20 @@ function statusOf(inv){
 }
 const statusKey = {draft:"stDraft", sent:"stSent", paid:"stPaid", overdue:"stOverdue"};
 const statusText = st => t(statusKey[st] || "stDraft");
+
+/* ---------- late payment interest — UK Late Payment of Commercial Debts Act 1998 ----------
+   Statutory rate = Bank of England base rate + 8%. Fixed compensation: £40 (debts ≤ £10k),
+   5% of debt (£10k–£100k), £5,000 (> £100k). Claimable once the debt is 30 days past due. */
+const BOE_BASE_RATE = 4; /* Bank Rate, Dec 2026 MPC decision — update after each meeting */
+function lateInterest(inv){
+  if(!inv || !inv.due) return null;
+  const days = Math.floor((new Date(today()) - new Date(inv.due))/864e5);
+  const bal = invBalance(inv);
+  if(days < 30) return {days, claimable:false, interest:0, comp:0, total:0, rate:BOE_BASE_RATE+8};
+  const interest = bal * ((BOE_BASE_RATE+8)/100) * days/365;
+  const comp = db.currency==="GBP" ? (bal<=10000 ? 40 : bal<=100000 ? bal*0.05 : 5000) : 0;
+  return {days, claimable:true, interest, comp, total:interest+comp, rate:BOE_BASE_RATE+8};
+}
 const invTotal = inv => {
   const sub = (inv.lines||[]).reduce((s,l)=>s + (+l.qty||0)*(+l.rate||0), 0);
   return inv.vat ? sub*1.2 : sub;
@@ -1653,6 +1682,21 @@ function renderDash(){
   if(over > 0.005){ hs.textContent = t(waitingN===1?"subOver1":"subOverN",{n:waitingN,m:money(over)}); hs.style.color = "var(--red)"; }
   else { hs.textContent = t(waitingN===1?"subOk1":"subOkN",{n:waitingN}); hs.style.color = ""; }
   $("stPaid").textContent = money(paidM);
+
+  /* overdue nudge — how much statutory interest is on the table */
+  (function(){
+    const ov = db.invoices.filter(i=>statusOf(i)==="overdue" && invBalance(i)>0.005)
+      .sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
+    const on = $("overNudge");
+    if(!on) return;
+    if(!ov.length){ on.style.display="none"; return; }
+    const claim = ov.reduce((s,i)=>s + (lateInterest(i)? lateInterest(i).total : 0), 0);
+    $("overNudgeT").textContent = t(ov.length===1?"nudgeT1":"nudgeTN",{n:ov.length,m:money(over)});
+    $("overNudgeB").innerHTML = claim > 0.005 ? t("nudgeB",{m:money(claim)}) : t("nudgeB0");
+    const id = ov[0].id;
+    $("overNudgeBtn").onclick = ()=>chaseFromHome(id);
+    on.style.display="";
+  })();
 
   const tn = $("trialNote");
   if(tn){
@@ -2604,6 +2648,20 @@ function openDoc(id){
     em.style.display=""; em.onclick = ()=>chaseEmail(inv);
     chaseBox.style.display="";
   } else chaseBox.style.display="none";
+
+  /* late interest panel (overdue only) */
+  const lateSec = $("lateSection");
+  if(st==="overdue" && inv.due){
+    const li = lateInterest(inv);
+    const row = (lbl,val)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span>${lbl}</span><b>${val}</b></div>`;
+    $("lateBody").innerHTML = li.claimable
+      ? `<div style="margin-bottom:6px">${t("lateDays",{d:li.days})}</div>`
+        + row(t("lateInt",{r:li.rate}), money(li.interest))
+        + (li.comp>0 ? row(t("lateComp"), money(li.comp)) : "")
+        + `<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0 0;border-top:1px solid rgba(128,128,128,.18);margin-top:6px"><span>${t("lateClaimLbl")}</span><b style="color:var(--red)">${money(li.total)}</b></div>`
+      : `<div style="color:var(--warn,#e8590c)">⏳ ${t("lateWait",{d:30-li.days})}</div>`;
+    lateSec.style.display="";
+  } else lateSec.style.display="none";
 
   /* payments panel */
   const paySec = $("paySection");
