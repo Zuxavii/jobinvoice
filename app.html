@@ -500,8 +500,14 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
 
   <!-- ============ INVOICES LIST ============ -->
   <section id="view-invoices" class="view">
-    <div class="btnrow" style="margin:0 0 14px">
+    <div class="btnrow" style="margin:0 0 14px; align-items:center">
       <button class="btn primary" onclick="newInvoice()" data-i18n="newInv">+ New invoice</button>
+      <select id="invSort" onchange="setInvSort(this.value)" style="margin-left:auto; width:auto; min-width:170px" aria-label="Sort invoices">
+        <option value="new" data-i18n="sortNew">Newest first</option>
+        <option value="due" data-i18n="sortDue">Closest due date</option>
+        <option value="status" data-i18n="sortStatus">Unpaid first</option>
+        <option value="paidFirst" data-i18n="sortPaid">Paid first</option>
+      </select>
     </div>
     <div id="allList" class="inv-list"></div>
   </section>
@@ -1128,7 +1134,7 @@ en:{
   profitTitle:"Expenses & profit", pfIncome:"Paid income", pfExpenses:"Expenses", pfProfit:"Profit",
   addExp:"+ Add expense", noExp:"No expenses yet — add materials or fuel costs to see your true profit.",
   expTitle:"Add expense", expDesc:"What was it for?", expCost:"Cost", costMonth:"This month", costAll:"All time", expView:"All costs →", expSaved:"Expense saved ✓", expDelQ:"Delete this expense?", expBad:"Enter a valid amount.", delExp:"Delete expense", expReceipt:"Receipt photo (optional)", expReceiptBtn:"Take photo or choose", expReceiptClear:"Remove", rcptTitle:"Receipt", rcptDownload:"Download", expRcptBad:"Sorry — couldn't read that photo.", expFull:"Storage is full — remove some older receipt photos.", installTitle:"📲 Install app", installBtn:"Install JobInvoice", installHint:"Put JobInvoice on your phone's home screen — it opens like a normal app, works offline, and your invoices stay with you.", installTitle2:"Install JobInvoice", installIos:"iPhone / iPad:", installStep1:"1. Tap the Share button (□ with an up arrow) in Safari's bar.", installStep2:"2. Scroll down and tap “Add to Home Screen”.", installStep3:"3. Tap “Add” — done!", installAnd:"Android / computer:", installAndSteps:"Tap the menu (⋮) in your browser and choose “Install app” or “Add to Home screen”.", installed:"App installed ✓", creditLine:"Made with JobInvoice — invoicing made simple · jobinvoice.co.uk", oeLine:"E. & O.E. — errors and omissions excepted. If you spot a mistake on this invoice, please let us know and we'll correct it promptly.", heroSee:"See which invoices", heroHide:"Hide",
-  account:"Account & cloud backup", accEmail:"Email", accPass:"Password", nudgeTitle:"Back up your invoices", nudgeBody:"You're not signed in, so your invoices live only in this browser. Sign in free and they follow you to any device.",
+  account:"Account & cloud backup", accEmail:"Email", accPass:"Password", nudgeTitle:"Back up your invoices", nudgeBody:"You're not signed in, so your invoices live only in this browser. Sign in free and they follow you to any device.", sortNew:"Newest first", sortDue:"Closest due date", sortStatus:"Unpaid first", sortPaid:"Paid first",
   accSignIn:"Sign in", accSignUp:"Create account", accSignOut:"Sign out", accSyncNow:"⟳ Sync now",
   accForgot:"Forgot password?", accSent:"Password reset email sent ✓",
   accHint:"Create an account to back up your invoices automatically — they'll be there if you change phone/PC or clear your browser.",
@@ -1232,7 +1238,7 @@ uk:{
   profitTitle:"Витрати та прибуток", pfIncome:"Оплачені надходження", pfExpenses:"Витрати", pfProfit:"Прибуток",
   addExp:"+ Додати витрату", noExp:"Витрат поки немає — додайте матеріали чи пальне, щоб бачити справжній прибуток.",
   expTitle:"Додати витрату", expDesc:"На що?", expCost:"Вартість", costMonth:"Цього місяця", costAll:"За весь час", expView:"Усі витрати →", expSaved:"Витрату збережено ✓", expDelQ:"Видалити цю витрату?", expBad:"Введіть правильну суму.", delExp:"Видалити витрату", expReceipt:"Фото чека (необов'язково)", expReceiptBtn:"Зробити фото або вибрати", expReceiptClear:"Прибрати", rcptTitle:"Чек", rcptDownload:"Завантажити", expRcptBad:"Вибачте — не вдалося прочитати це фото.", expFull:"Сховище заповнене — видаліть старіші фото чеків.", installTitle:"📲 Встановити застосунок", installBtn:"Встановити JobInvoice", installHint:"Поставте JobInvoice на головний екран телефона — він відкривається як звичайний застосунок, працює без інтернету, і ваші рахунки завжди з вами.", installTitle2:"Встановити JobInvoice", installIos:"iPhone / iPad:", installStep1:"1. Торкніться кнопки Поділитися (□ зі стрілкою вгору) у Safari.", installStep2:"2. Прокрутіть вниз і торкніться «На початковий екран».", installStep3:"3. Торкніться «Додати» — готово!", installAnd:"Android / комп'ютер:", installAndSteps:"Торкніться меню (⋮) у браузері та виберіть «Встановити застосунок» або «Додати на головний екран».", installed:"Застосунок встановлено ✓", creditLine:"Створено в JobInvoice — безкоштовні рахунки для британських майстрів · jobinvoice.co.uk", oeLine:"E. & O.E. — помилки та неточності застережені. Якщо помітите помилку в рахунку, повідомте нас — виправимо якнайшвидше.", heroSee:"Які це рахунки", heroHide:"Сховати",
-  account:"Акаунт та хмарна копія", accEmail:"Email", accPass:"Пароль", nudgeTitle:"Збережіть рахунки в хмарі", nudgeBody:"Ви не увійшли, тому рахунки зберігаються лише в цьому браузері. Увійдіть безкоштовно — і вони будуть з вами на будь-якому пристрої.",
+  account:"Акаунт та хмарна копія", accEmail:"Email", accPass:"Пароль", nudgeTitle:"Збережіть рахунки в хмарі", nudgeBody:"Ви не увійшли, тому рахунки зберігаються лише в цьому браузері. Увійдіть безкоштовно — і вони будуть з вами на будь-якому пристрої.", sortNew:"Найновіші", sortDue:"Найближчий термін", sortStatus:"Несплачені спершу", sortPaid:"Сплачені спершу",
   accSignIn:"Увійти", accSignUp:"Створити акаунт", accSignOut:"Вийти", accSyncNow:"⟳ Синхронізувати",
   accForgot:"Забули пароль?", accSent:"Лист для скидання пароля надіслано ✓",
   accHint:"Створіть акаунт, щоб рахунки зберігались автоматично в хмарі — вони залишаться, якщо зміните телефон/ПК або очистите браузер.",
@@ -1336,7 +1342,7 @@ pl:{
   profitTitle:"Wydatki i zysk", pfIncome:"Zapłacone przychody", pfExpenses:"Wydatki", pfProfit:"Zysk",
   addExp:"+ Dodaj wydatek", noExp:"Brak wydatków — dodaj koszty materiałów lub paliwa, aby zobaczyć prawdziwy zysk.",
   expTitle:"Dodaj wydatek", expDesc:"Na co?", expCost:"Koszt", costMonth:"Ten miesiąc", costAll:"Wszystkie", expView:"Wszystkie wydatki →", expSaved:"Wydatek zapisany ✓", expDelQ:"Usunąć ten wydatek?", expBad:"Wpisz poprawną kwotę.", delExp:"Usuń wydatek", expReceipt:"Zdjęcie paragonu (opcjonalnie)", expReceiptBtn:"Zrób zdjęcie lub wybierz", expReceiptClear:"Usuń", rcptTitle:"Paragon", rcptDownload:"Pobierz", expRcptBad:"Niestety — nie udało się odczytać tego zdjęcia.", expFull:"Pamięć jest pełna — usuń starsze zdjęcia paragonów.", installTitle:"📲 Zainstaluj aplikację", installBtn:"Zainstaluj JobInvoice", installHint:"Umieść JobInvoice na ekranie głównym telefonu — otwiera się jak normalna aplikacja, działa bez internetu, a Twoje faktury zawsze są z Tobą.", installTitle2:"Zainstaluj JobInvoice", installIos:"iPhone / iPad:", installStep1:"1. Dotknij przycisku Udostępnij (□ ze strzałką w górę) na pasku Safari.", installStep2:"2. Przewiń w dół i dotknij „Do ekranu początkowego”.", installStep3:"3. Dotknij „Dodaj” — gotowe!", installAnd:"Android / komputer:", installAndSteps:"Dotknij menu (⋮) w przeglądarce i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.", installed:"Aplikacja zainstalowana ✓", creditLine:"Stworzone w JobInvoice — darmowe faktury dla brytyjskich rzemieślników · jobinvoice.co.uk", oeLine:"E. & O.E. — zastrzeżono błędy i przeoczenia. Jeśli zauważysz błąd na tej fakturze, daj nam znać — poprawimy go niezwłocznie.", heroSee:"Które faktury", heroHide:"Ukryj",
-  account:"Konto i kopia w chmurze", accEmail:"E-mail", accPass:"Hasło", nudgeTitle:"Zrób kopię zapasową faktur", nudgeBody:"Nie jesteś zalogowany, więc faktury są tylko w tej przeglądarce. Zaloguj się za darmo — będą z Tobą na każdym urządzeniu.",
+  account:"Konto i kopia w chmurze", accEmail:"E-mail", accPass:"Hasło", nudgeTitle:"Zrób kopię zapasową faktur", nudgeBody:"Nie jesteś zalogowany, więc faktury są tylko w tej przeglądarce. Zaloguj się za darmo — będą z Tobą na każdym urządzeniu.", sortNew:"Najnowsze", sortDue:"Najbliższy termin", sortStatus:"Niezapłacone najpierw", sortPaid:"Zapłacone najpierw",
   accSignIn:"Zaloguj się", accSignUp:"Utwórz konto", accSignOut:"Wyloguj", accSyncNow:"⟳ Syncronizuj",
   accForgot:"Nie pamiętasz hasła?", accSent:"Wysłano e-mail z resetem hasła ✓",
   accHint:"Utwórz konto, aby faktury zapisywały się automatycznie w chmurze — zostaną na miejscu po zmianie telefonu/PC lub wyczyszczeniu przeglądarki.",
@@ -1960,8 +1966,20 @@ function rowHTML(inv){
     <span class="chev">›</span>
   </button>`;
 }
+function setInvSort(v){ db.invSort = v; save(); renderAll(); }
 function renderAll(){
-  const sorted = db.invoices.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const mode = db.invSort || "new";
+  const sorted = db.invoices.slice().sort((a,b)=>{
+    if(mode==="due") return (a.due||"9999-99-99").localeCompare(b.due||"9999-99-99") || (b.date||"").localeCompare(a.date||"");
+    if(mode==="status"||mode==="paidFirst"){
+      const first = mode==="paidFirst" ? 0 : 1; // rank for paid when paidFirst
+      const ra = statusOf(a)==="paid" ? first : 1-first;
+      const rb = statusOf(b)==="paid" ? first : 1-first;
+      if(ra!==rb) return ra-rb;
+      return (a.due||"9999-99-99").localeCompare(b.due||"9999-99-99");
+    }
+    return (b.date||"").localeCompare(a.date||"");
+  });
   $("allList").innerHTML = sorted.length ? sorted.map(rowHTML).join("")
     : `<div class="empty"><div class="eic">🧾</div><b>${t("noInv")}</b>${t("noInvP")}</div>`;
 }
@@ -2757,6 +2775,7 @@ function fillSettings(){
   $("sBiz").value=s.biz||""; $("sTrade").value=s.trade||""; $("sPhone").value=s.phone||"";
   $("sEmail").value=s.email||""; $("sAddr").value=s.addr||""; $("sSort").value=s.sortCode||""; $("sAcc").value=s.accountNo||"";
   const sth = $("setTheme"); if(sth) sth.value = db.theme==="light" ? "light" : "dark";
+  const is = $("invSort"); if(is) is.value = db.invSort || "new";
   showLogoPrev();
 
   $("bizTag").textContent = s.biz || t("bizDefault");
