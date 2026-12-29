@@ -59,7 +59,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
   /* ---------- header / nav ---------- */
-  header.top{display:flex; align-items:center; gap:10px; padding:14px 0 12px}
+  header.top{display:flex; align-items:center; gap:10px; padding:14px 0 10px; border-bottom:1px solid var(--line); margin-bottom:18px}
   header.top .hacts{margin-left:auto}
   .brand{display:flex; align-items:center; gap:11px; font-weight:800; font-size:1.22rem; letter-spacing:-.02em; min-width:0}
   a.brand{color:inherit; text-decoration:none}
@@ -77,19 +77,18 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   .brand small{display:block; font-weight:400; font-size:.72rem; color:var(--muted); letter-spacing:0}
   @media (max-width:560px){ .brand small{display:none} }
   nav.bottomnav{display:none} /* mobile-only bottom tab bar */
-  nav.tabs{
-    display:flex; gap:6px; background:var(--panel); border:1px solid var(--line);
-    border-radius:99px; padding:6px; margin-bottom:20px;
-  }
+  /* flat underline tabs living inside the header (desktop) */
+  nav.tabs{display:flex; gap:2px; margin-left:26px; min-width:0}
   nav.tabs button{
-    flex:1; background:none; border:0; color:var(--muted); padding:10px 6px;
-    border-radius:99px; font-weight:700; font-size:.9rem;
+    background:none; border:0; color:var(--muted); padding:10px 12px 12px;
+    font-weight:600; font-size:.92rem; position:relative; border-radius:0; white-space:nowrap;
   }
-  nav.tabs button.on{
-    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#000;
-    box-shadow:0 3px 12px rgba(255,150,20,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  nav.tabs button.on{color:var(--text)}
+  nav.tabs button.on::after{
+    content:""; position:absolute; left:12px; right:12px; bottom:0; height:2px;
+    border-radius:2px; background:var(--accent);
   }
-  nav.tabs button:hover:not(.on){color:var(--text); background:rgba(255,255,255,.05)}
+  nav.tabs button:hover:not(.on){color:var(--text)}
 
 
   /* ---------- cards & stats ---------- */
@@ -133,53 +132,26 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   .pill.paid{background:rgba(52,211,153,.14); color:var(--green)}
   .pill.overdue{background:rgba(248,113,113,.15); color:var(--red)}
 
-  /* ---------- home: hero card, tiles, action rows ---------- */
-  .hero{
-    background:
-      radial-gradient(640px 260px at 88% -30%, rgba(255,255,255,.28), rgba(255,255,255,0) 60%),
-      linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#000; border-radius:20px; padding:22px; margin-bottom:12px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 14px 36px rgba(255,150,20,.3);
-  }
-  .hero-lbl{font-size:.85rem; font-weight:700; opacity:.8}
-  .hero-amt{font-size:2.7rem; font-weight:900; letter-spacing:-.03em; line-height:1.1; margin:2px 0; font-variant-numeric:tabular-nums}
-  .hero-sub{font-size:.9rem; font-weight:600; opacity:.85}
-  .hero-btn{
-    margin-top:16px; width:100%; border:1px solid rgba(0,0,0,.4); border-radius:12px; padding:13px;
-    background:rgba(10,14,19,.94); color:var(--accent); font-weight:800; font-size:.98rem; letter-spacing:.01em;
-    box-shadow:0 8px 20px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
-  }
-  .hero-btn:hover{background:#000; transform:translateY(-1px); box-shadow:0 10px 24px rgba(0,0,0,.34)}
-  .hero-more{
-    margin-top:10px; border:1px solid rgba(0,0,0,.22); background:rgba(0,0,0,.13); color:#000;
-    font-weight:700; font-size:.82rem; border-radius:10px; padding:7px 12px; cursor:pointer;
-  }
-  .hero-more:hover{background:rgba(0,0,0,.22)}
-  .hero-break{margin-top:8px; display:flex; flex-direction:column; gap:6px}
-  .hb-row{
-    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
-    border:0; border-radius:10px; padding:9px 12px; cursor:pointer;
-    background:rgba(255,255,255,.38); color:#000; font-size:.85rem;
-  }
-  .hb-row:hover{background:rgba(255,255,255,.58)}
-  .hb-row .hb-who{font-weight:800; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .hb-row .hb-sub{font-size:.72rem; opacity:.75; white-space:nowrap}
-  .hb-row .hb-amt{font-weight:900; white-space:nowrap}
-  .tiles{display:grid; grid-template-columns:1fr 1fr; gap:12px}
-  .tile{
-    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 2px 10px rgba(0,0,0,.15);
-  }
-  .tile .lbl{font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; font-weight:700; color:var(--muted); margin-bottom:3px}
-  .tile .v{font-size:1.3rem; font-weight:800; font-variant-numeric:tabular-nums}
-  .tile .v.ok{color:var(--green)}
+  /* ---------- home: stats strip + two-panel dashboard ---------- */
+  .stats3{display:grid; grid-template-columns:1.25fr 1fr 1fr; padding:20px 6px; margin-bottom:14px}
+  .stats3 .st{padding:2px 26px; border-left:1px solid var(--line); min-width:0}
+  .stats3 .st:first-child{border-left:0}
+  .stats3 .lbl{font-size:.8rem; font-weight:600; color:var(--muted)}
+  .stats3 .v{font-size:1.55rem; font-weight:800; letter-spacing:-.02em; margin-top:5px; font-variant-numeric:tabular-nums}
+  .stats3 .st.owed .v{color:var(--accent)}
+  .stats3 .v.ok{color:var(--green)}
+  .stats3 .sub{font-size:.8rem; color:var(--muted); margin-top:6px}
+  .dashgrid{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start}
+  .dashgrid>.panel{margin-bottom:0}
+  .dashgrid .panel h3{font-size:.98rem; margin-bottom:12px}
+  .dashgrid .inv{background:transparent; border:0; box-shadow:none; padding:11px 4px; border-radius:10px}
+  .dashgrid .inv:hover{transform:none; background:rgba(255,255,255,.03)}
+  .dashgrid .inv-list{gap:2px}
   .hrow .who{cursor:pointer}
   .hrow-acts{display:flex; gap:8px; flex:none}
-  @media (max-width:600px){
-    .hero-amt{font-size:2.2rem}
-    .hrow{flex-wrap:wrap}
-    .hrow-acts{width:100%; justify-content:flex-end}
-  }
+  @media (min-width:601px){ .fab{display:none !important} }
+  .row2b{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+  @media (max-width:560px){ .row2b{grid-template-columns:1fr} }
 
   .empty{
     background:var(--panel); border:1px dashed rgba(255,255,255,.14); border-radius:var(--radius);
@@ -233,8 +205,8 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     box-shadow:0 4px 14px rgba(255,150,20,.3), inset 0 1px 0 rgba(255,255,255,.35);
   }
   .btn.primary:hover{filter:brightness(1.07)}
-  .btn.green{background:rgba(52,211,153,.15); color:var(--green); border-color:rgba(52,211,153,.35)}
-  .btn.green:hover{background:rgba(52,211,153,.22)}
+  .btn.green{background:rgba(52,211,153,.06); color:var(--green); border:1px solid rgba(52,211,153,.45)}
+  .btn.green:hover{background:rgba(52,211,153,.14)}
   .btn.statussel{cursor:pointer; width:auto; flex:none; padding:12px 14px; font-size:.92rem}
   .btn.danger{background:none; color:var(--red); border-color:rgba(248,113,113,.3)}
   .btn.small{padding:8px 13px; font-size:.85rem}
@@ -386,8 +358,7 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   /* ---------- mobile app feel (must come after base rules) ---------- */
   @media (max-width:600px){
     .hdrop{display:none}
-    #btnSettings .txt{display:none}
-    #btnSettings{padding:10px 13px}
+    #hdrNew{display:none}
     nav.tabs{display:none}
     nav.bottomnav{
       display:flex; position:fixed; left:0; right:0; bottom:0; z-index:45;
@@ -403,10 +374,20 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     nav.bottomnav button .bi{font-size:1.3rem; line-height:1.15}
     nav.bottomnav button.on{color:var(--accent)}
     .hdrbtn{min-height:44px}
-    .fab{bottom:calc(78px + env(safe-area-inset-bottom))}
+    .fab{left:14px; right:14px; bottom:calc(78px + env(safe-area-inset-bottom)); border-radius:14px; text-align:center}
     .toast{bottom:calc(128px + env(safe-area-inset-bottom))}
     #tutBar{bottom:calc(78px + env(safe-area-inset-bottom))}
     .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+    .stats3{grid-template-columns:1fr 1fr; padding:16px}
+    .stats3 .st{border-left:0; padding:0}
+    .stats3 .st.owed{grid-column:1/-1; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:14px}
+    .stats3 .st.owed .v{font-size:2.1rem}
+    .stats3 .v{font-size:1.25rem}
+    .dashgrid{grid-template-columns:1fr}
+    .dashgrid .panel.dashchart{display:none}
+    .hrow{flex-wrap:wrap}
+    .hrow-acts{width:100%}
+    .hrow-acts .btn{flex:1}
   }
 
   /* ---------- smoothness pass: entrances, hovers, glass ---------- */
@@ -456,52 +437,49 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
       <div class="logo">JI</div>
       <div id="bizTag" data-i18n="bizDefault">Your business</div>
     </a>
-    <span class="hacts" style="display:flex; gap:8px; align-items:center; flex-shrink:0">
-
-      <button class="btn small hdrbtn" id="themeBtn" title="Switch light/dark" aria-label="Switch light/dark">☀️</button>
-      <button class="btn small hdrbtn" id="installBtn" onclick="doInstall()" title="Install app" aria-label="Install app">📲</button>
+    <nav class="tabs">
+      <button data-view="dash" class="on" data-i18n="navDash">Dashboard</button>
+      <button data-view="invoices" data-i18n="navInv">Invoices</button>
+      <button data-view="quotes" data-i18n="navQuotes">Quotes</button>
+      <button data-view="customers" data-i18n="navCust">Customers</button>
+      <button data-view="settings" data-i18n="settings">Settings</button>
+    </nav>
+    <span class="hacts" style="flex-shrink:0">
+      <button class="btn primary" id="hdrNew" onclick="newInvoice()" data-i18n="newInv">+ New invoice</button>
     </span>
-    <button class="btn small" id="btnSettings"><span class="ico">⚙</span><span class="txt" data-i18n="settings">Settings</span></button>
   </header>
 
-  <nav class="tabs">
-    <button data-view="dash" class="on" data-i18n="navDash">Dashboard</button>
+  <nav class="bottomnav" aria-label="Main">
+    <button data-view="dash" class="on" data-i18n="navHome">Home</button>
     <button data-view="invoices" data-i18n="navInv">Invoices</button>
     <button data-view="quotes" data-i18n="navQuotes">Quotes</button>
     <button data-view="customers" data-i18n="navCust">Customers</button>
-    <button data-view="account" data-i18n="navAccount">Account</button>
-  </nav>
-
-  <nav class="bottomnav" aria-label="Main">
-    <button data-view="dash" class="on"><span class="bi">📊</span><span data-i18n="navDash">Dashboard</span></button>
-    <button data-view="invoices"><span class="bi">🧾</span><span data-i18n="navInv">Invoices</span></button>
-    <button data-view="quotes"><span class="bi">📋</span><span data-i18n="navQuotes">Quotes</span></button>
-    <button data-view="customers"><span class="bi">👥</span><span data-i18n="navCust">Customers</span></button>
-    <button data-view="account"><span class="bi">🏢</span><span data-i18n="navAccount">Account</span></button>
+    <button data-view="settings" data-i18n="settings">Settings</button>
   </nav>
 
   <!-- ============ DASHBOARD ============ -->
   <section id="view-dash" class="view on">
-    <div class="hero">
-      <div class="hero-lbl" data-i18n="owedTitle">You're owed</div>
-      <div class="hero-amt" id="heroOwed">£0.00</div>
-      <div class="hero-sub" id="heroSub"></div>
-      <button class="hero-more" id="heroMoreBtn" onclick="toggleHeroBreak()" style="display:none"><span id="heroMoreIco">▾</span> <span id="heroMoreLbl"></span></button>
-      <div class="hero-break" id="heroBreak" style="display:none"></div>
-      <button class="hero-btn" onclick="newInvoice()" data-i18n="newInv">+ New invoice</button>
+    <div class="panel stats3">
+      <div class="st owed">
+        <div class="lbl" data-i18n="owedTitle">You're owed</div>
+        <div class="v" id="heroOwed">£0.00</div>
+        <div class="sub" id="heroSub"></div>
+      </div>
+      <div class="st"><div class="lbl" data-i18n="paidMonth">Paid this month</div><div class="v ok" id="stPaid">£0.00</div></div>
+      <div class="st"><div class="lbl" id="vatQLbl">VAT</div><div class="v" id="vatQVal">£0.00</div></div>
     </div>
-    <div class="tiles">
-      <div class="tile"><div class="lbl" data-i18n="paidMonth">Paid this month</div><div class="v ok" id="stPaid">£0.00</div></div>
-      <div class="tile"><div class="lbl" id="vatQLbl">VAT</div><div class="v" id="vatQVal">£0.00</div></div>
-    </div>
-    <h2 class="sec" data-i18n="waiting">Waiting to be paid</h2>
-    <div id="chaseList" class="inv-list"></div>
-    <h2 class="sec" data-i18n="recentlyPaid">Recently paid</h2>
-    <div id="recentList" class="inv-list"></div>
-    <h2 class="sec" data-i18n="history">Monthly history</h2>
-    <div class="panel">
-      <div id="histChart"></div>
-      <div class="hint" data-i18n="histHint" style="text-align:center; margin-top:10px">Tap a month to see its invoices</div>
+    <div class="dashgrid">
+      <div class="panel">
+        <h3 data-i18n="waiting">Waiting to be paid</h3>
+        <div id="chaseList" class="inv-list"></div>
+        <h3 data-i18n="recentlyPaid" style="margin-top:18px">Recently paid</h3>
+        <div id="recentList" class="inv-list"></div>
+      </div>
+      <div class="panel dashchart">
+        <h3 data-i18n="history">Paid, last 6 months</h3>
+        <div id="histChart"></div>
+        <div class="hint" data-i18n="histHint" style="text-align:center; margin-top:10px">Tap a month to see its invoices</div>
+      </div>
     </div>
     <div style="display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; margin-top:22px">
       <div id="trialNote" class="hint" style="text-align:center; margin:0"></div>
@@ -577,31 +555,6 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   </section>
 
   <!-- ============ ACCOUNT (your business details) ============ -->
-  <section id="view-account" class="view">
-    <div class="panel">
-      <h3><span class="pic">🏢</span> <span data-i18n="yourDetails">Your details (top of every invoice)</span></h3>
-      <label data-i18n="logoLbl">Logo (optional)</label>
-      <input type="file" id="sLogo" accept="image/png,image/jpeg" onchange="setLogo(this)">
-      <div class="hint" data-i18n="logoHint">Shown at the top of your invoices and PDFs.</div>
-      <img id="logoPrev" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="display:none; max-height:54px; max-width:170px; margin-top:10px; background:#fff; padding:4px; border-radius:8px">
-      <button class="btn small" id="logoRem" style="display:none; margin-top:8px" onclick="removeLogo()" data-i18n="logoRemove">Remove logo</button>
-      <label data-i18n="sBiz" style="margin-top:12px">Your business / name</label><input id="sBiz">
-      <label data-i18n="sTrade">What you do (shown under your name)</label><input id="sTrade" placeholder="e.g. Consulting, IT, Plumbing">
-      <label data-i18n="phone">Phone</label><input id="sPhone">
-      <label data-i18n="email">Email</label><input id="sEmail" type="email">
-      <label data-i18n="addr">Address</label><textarea id="sAddr" rows="2"></textarea>
-      <div class="row2">
-        <div><label data-i18n="sortCode">Sort code</label><input id="sSort" inputmode="numeric" placeholder="12-34-56" maxlength="8"></div>
-        <div><label data-i18n="accNo">Account number</label><input id="sAcc" inputmode="numeric" placeholder="12345678" maxlength="10"></div>
-      </div>
-      <div class="hint" data-i18n="bankHint">Shown on invoices and chase messages as “Payment by bank transfer”.</div>
-      <div class="btnrow">
-        <button class="btn primary" id="setSaveBtn" onclick="saveSettings()" data-i18n="save">Save</button>
-        <button class="btn" onclick="jiReplayTour()" data-i18n="tutReplay">Show the tour again</button>
-      </div>
-    </div>
-  </section>
-
   <!-- ============ CUSTOMERS ============ -->
   <section id="view-customers" class="view">
     <div id="custList" class="inv-list"></div>
@@ -705,6 +658,28 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
 
   <!-- ============ SETTINGS ============ -->
   <section id="view-settings" class="view">
+    <div class="panel">
+      <h3><span class="pic">🏢</span> <span data-i18n="yourDetails">Your details (top of every invoice)</span></h3>
+      <label data-i18n="logoLbl">Logo (optional)</label>
+      <input type="file" id="sLogo" accept="image/png,image/jpeg" onchange="setLogo(this)">
+      <div class="hint" data-i18n="logoHint">Shown at the top of your invoices and PDFs.</div>
+      <img id="logoPrev" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="display:none; max-height:54px; max-width:170px; margin-top:10px; background:#fff; padding:4px; border-radius:8px">
+      <button class="btn small" id="logoRem" style="display:none; margin-top:8px" onclick="removeLogo()" data-i18n="logoRemove">Remove logo</button>
+      <label data-i18n="sBiz" style="margin-top:12px">Your business / name</label><input id="sBiz">
+      <label data-i18n="sTrade">What you do (shown under your name)</label><input id="sTrade" placeholder="e.g. Consulting, IT, Plumbing">
+      <label data-i18n="phone">Phone</label><input id="sPhone">
+      <label data-i18n="email">Email</label><input id="sEmail" type="email">
+      <label data-i18n="addr">Address</label><textarea id="sAddr" rows="2"></textarea>
+      <div class="row2">
+        <div><label data-i18n="sortCode">Sort code</label><input id="sSort" inputmode="numeric" placeholder="12-34-56" maxlength="8"></div>
+        <div><label data-i18n="accNo">Account number</label><input id="sAcc" inputmode="numeric" placeholder="12345678" maxlength="10"></div>
+      </div>
+      <div class="hint" data-i18n="bankHint">Shown on invoices and chase messages as “Payment by bank transfer”.</div>
+      <div class="btnrow">
+        <button class="btn primary" id="setSaveBtn" onclick="saveSettings()" data-i18n="save">Save</button>
+        <button class="btn" onclick="jiReplayTour()" data-i18n="tutReplay">Show the tour again</button>
+      </div>
+    </div>
     <div class="panel" id="accPanel" style="display:none">
       <h3><span class="pic">☁️</span> <span data-i18n="account">Account &amp; cloud backup</span></h3>
       <div id="accForm">
@@ -734,9 +709,10 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
     </div>
     <div class="panel">
       <h3><span class="pic">🌐</span> <span data-i18n="langTitle">Language & currency</span></h3>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+      <div class="row2b">
         <div><label data-i18n="langLbl">Language</label><select id="setLang" onchange="setLang(this.value)"></select></div>
         <div><label data-i18n="curLbl">Currency</label><select id="setCur" onchange="setCur(this.value)"></select></div>
+        <div><label data-i18n="themeLbl">Theme</label><select id="setTheme" onchange="setTheme(this.value)"><option value="dark">Dark</option><option value="light">Light</option></select></div>
       </div>
     </div>
     <div class="panel">
@@ -1049,7 +1025,7 @@ en:{
   stQuoteDraft:"Draft", stConverted:"→ Invoice", qValidShort:"valid", qNeedValid:"Quote is out of date — it's past the valid-until date.", qAlreadyInv:"Already turned into an invoice — open it from Invoices.",
   outstanding:"Outstanding", overdue:"Overdue", paidMonth:"Paid this month",
   needsChasing:"Needs chasing", recent:"Recent", newInv:"+ New invoice",
-  owedTitle:"You're owed", overNothing:"Nothing overdue", overSome:"{m} overdue", waiting:"Waiting to be paid", recentlyPaid:"Recently paid", chaseBtn:"Chase", markPaid:"Mark paid", paidQuick:"Marked as paid ✓",
+  owedTitle:"You're owed", overNothing:"Nothing overdue", overSome:"{m} overdue", subOk1:"{n} invoice · nothing overdue", subOkN:"{n} invoices · nothing overdue", subOver1:"{n} invoice · {m} overdue", subOverN:"{n} invoices · {m} overdue", paidShort:"paid", themeLbl:"Theme", navHome:"Home", waiting:"Waiting to be paid", recentlyPaid:"Recently paid", chaseBtn:"Chase", markPaid:"Mark paid", paidQuick:"Marked as paid ✓",
   newTitle:"New invoice", editTitle:"Edit", dupTitle:"Duplicate invoice",
   invNum:"Invoice #", issueDate:"Issue date", dueDate:"Due date",
   custName:"Customer name", custPhone:"Customer phone", custAddr:"Customer address", custEmail:"Customer email (for chasing)",
@@ -1127,7 +1103,7 @@ en:{
   welcome:"Welcome — add your business details first",
   unlocked:"Payment received — JobInvoice unlocked. Thanks!",
   trialNote:"⏳ Free trial: {d} day left, then £3.99/month",
-  payNow:"Pay now", paidLbl:"Paid", noPaidM:"No paid invoices", history:"Monthly history",
+  payNow:"Pay now", paidLbl:"Paid", noPaidM:"No paid invoices", history:"Paid, last 6 months",
   payLink:"Payment link (optional)", payLinkHint:"Paste a Stripe/PayPal payment link for this job — the PDF gets a QR code customers can scan to pay.",
   scanToPay:"Scan to pay",
   profitTitle:"Expenses & profit", pfIncome:"Paid income", pfExpenses:"Expenses", pfProfit:"Profit",
@@ -1153,7 +1129,7 @@ uk:{
   bizDefault:"Ваша фірма", settings:"Налаштування", langTitle:"Мова та валюта", langLbl:"Мова", curLbl:"Валюта", navDash:"Панель", navInv:"Рахунки", navQuotes:"Кошториси",
   outstanding:"Очікує оплати", overdue:"Прострочено", paidMonth:"Оплачено цього місяця",
   needsChasing:"Потребують нагадування", recent:"Останні", newInv:"+ Новий рахунок",
-  owedTitle:"Вам винні", overNothing:"Нічого прострочено", overSome:"прострочено {m}", waiting:"Очікують оплати", recentlyPaid:"Нещодавно оплачені", chaseBtn:"Нагадати", markPaid:"Оплачено", paidQuick:"Позначено як оплачене ✓",
+  owedTitle:"Вам винні", overNothing:"Нічого прострочено", overSome:"прострочено {m}", subOk1:"{n} рахунок · нічого прострочено", subOkN:"{n} рахунків · нічого прострочено", subOver1:"{n} рахунок · {m} прострочено", subOverN:"{n} рахунків · {m} прострочено", paidShort:"оплачено", themeLbl:"Тема", navHome:"Головна", waiting:"Очікують оплати", recentlyPaid:"Нещодавно оплачені", chaseBtn:"Нагадати", markPaid:"Оплачено", paidQuick:"Позначено як оплачене ✓",
   newTitle:"Новий рахунок", editTitle:"Редагувати", dupTitle:"Дублювати рахунок",
   invNum:"Рахунок №", issueDate:"Дата виставлення", dueDate:"Термін оплати",
   custName:"Ім'я клієнта", custPhone:"Телефон клієнта", custAddr:"Адреса клієнта", custEmail:"Email клієнта (для нагадувань)",
@@ -1231,7 +1207,7 @@ uk:{
   welcome:"Ласкаво просимо! Спочатку додайте дані фірми",
   unlocked:"Оплату отримано — JobInvoice розблоковано. Дякуємо!",
   trialNote:"⏳ Безкоштовно ще: {d} дн., далі £3.99/міс",
-  payNow:"Сплатити", paidLbl:"Оплачено", noPaidM:"Немає оплачених рахунків", history:"Історія по місяцях",
+  payNow:"Сплатити", paidLbl:"Оплачено", noPaidM:"Немає оплачених рахунків", history:"Оплачено за 6 місяців",
   payLink:"Посилання на оплату (необов'язково)", payLinkHint:"Вставте посилання Stripe/PayPal для цієї роботи — на PDF з'явиться QR-код, який клієнт сканує, щоб оплатити.",
   scanToPay:"Скануйте для оплати",
   profitTitle:"Витрати та прибуток", pfIncome:"Оплачені надходження", pfExpenses:"Витрати", pfProfit:"Прибуток",
@@ -1257,7 +1233,7 @@ pl:{
   bizDefault:"Twoja firma", settings:"Ustawienia", langTitle:"Język i waluta", langLbl:"Język", curLbl:"Waluta", navDash:"Pulpit", navInv:"Faktury", navQuotes:"Kosztorysy",
   outstanding:"Do zapłaty", overdue:"Zaległe", paidMonth:"Opłacone w tym miesiącu",
   needsChasing:"Do przypomnienia", recent:"Ostatnie", newInv:"+ Nowa faktura",
-  owedTitle:"Masz należności", overNothing:"Nic nie przeterminowane", overSome:"{m} zaległe", waiting:"Oczekuje na zapłatę", recentlyPaid:"Ostatnio zapłacone", chaseBtn:"Przypomnij", markPaid:"Zapłacone", paidQuick:"Oznaczono jako zapłacone ✓",
+  owedTitle:"Masz należności", overNothing:"Nic nie przeterminowane", overSome:"{m} zaległe", subOk1:"{n} faktura · bez zaległości", subOkN:"{n} faktur · bez zaległości", subOver1:"{n} faktura · {m} zaległe", subOverN:"{n} faktur · {m} zaległe", paidShort:"zapłacono", themeLbl:"Motyw", navHome:"Start", waiting:"Oczekuje na zapłatę", recentlyPaid:"Ostatnio zapłacone", chaseBtn:"Przypomnij", markPaid:"Zapłacone", paidQuick:"Oznaczono jako zapłacone ✓",
   newTitle:"Nowa faktura", editTitle:"Edytuj", dupTitle:"Duplikuj fakturę",
   invNum:"Nr faktury", issueDate:"Data wystawienia", dueDate:"Termin płatności",
   custName:"Imię i nazwisko klienta", custPhone:"Telefon klienta", custAddr:"Adres klienta", custEmail:"E-mail klienta (do przypomnień)",
@@ -1335,7 +1311,7 @@ pl:{
   welcome:"Witaj! Najpierw dodaj dane firmy",
   unlocked:"Otrzymano płatność — JobInvoice odblokowany. Dziękujemy!",
   trialNote:"⏳ Darmowo jeszcze: {d} dni, potem £3.99/mies.",
-  payNow:"Zapłać", paidLbl:"Opłacone", noPaidM:"Brak opłaconych faktur", history:"Historia miesięczna",
+  payNow:"Zapłać", paidLbl:"Opłacone", noPaidM:"Brak opłaconych faktur", history:"Zapłacone w ostatnich 6 mies.",
   payLink:"Link do płatności (opcjonalnie)", payLinkHint:"Wklej link Stripe/PayPal dla tej pracy — PDF dostanie kod QR, który klient zeskanuje, aby zapłacić.",
   scanToPay:"Zeskanuj, aby zapłacić",
   profitTitle:"Wydatki i zysk", pfIncome:"Zapłacone przychody", pfExpenses:"Wydatki", pfProfit:"Zysk",
@@ -1481,7 +1457,7 @@ function go(view){
   if(view==="invoices") renderAll();
   if(view==="quotes") renderQuotes();
   if(view==="customers") renderCustomers();
-  if(view==="account") fillSettings();
+  if(view==="settings") fillSettings();
   window.scrollTo(0,0);
 }
 
@@ -1489,7 +1465,7 @@ function go(view){
 /* The screen follows your finger while dragging, then slides out and the
    next tab slides in — a smooth page-turn instead of a jump-cut. */
 (function(){
-  const TABS = ["dash","invoices","quotes","customers","account"];
+  const TABS = ["dash","invoices","quotes","customers","settings"];
   let sx=0, sy=0, tracking=false, decided=false, dir=0;
   const animOK = ()=>!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   function curView(){ const v=document.querySelector(".view.on"); return v ? v.id.slice(5) : ""; }
@@ -1570,7 +1546,7 @@ function go(view){
 })();
 
 function showSetupModal(){ $("setupModal").classList.add("on"); }
-$("setupGo").onclick = ()=>{ $("setupModal").classList.remove("on"); fillSettings(); go("account"); };
+$("setupGo").onclick = ()=>{ $("setupModal").classList.remove("on"); fillSettings(); go("settings"); };
 $("payBtn").href = PAY_URL;
 function openPayModal(){
   const tb = $("payTitle"), ic = $("payIcon");
@@ -1604,7 +1580,7 @@ document.querySelectorAll("nav.tabs button, nav.bottomnav button").forEach(b=>b.
   if((v==="dash"||v==="invoices") && !db.settings.biz){ showSetupModal(); return; }
   go(v);
 });
-$("btnSettings").onclick = ()=>{ fillSettings(); go("settings"); };
+
 
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2200); }
 
@@ -1625,24 +1601,15 @@ const invPaidSum = inv => (inv.payments||[]).reduce((s,p)=>s + (+p.amount||0), 0
 const invBalance = inv => inv.status==="paid" ? 0 : Math.max(0, invTotal(inv) - invPaidSum(inv));
 const invPartPaid = inv => inv.status!=="paid" && invPaidSum(inv) > 0.005 && invBalance(inv) > 0.005;
 
-/* ---------- hero breakdown dropdown ---------- */
-let heroBreakOpen = false;
-function toggleHeroBreak(){ heroBreakOpen = !heroBreakOpen; renderDash(); }
-function renderHeroBreak(waiting){
-  const btn = $("heroMoreBtn"), box = $("heroBreak");
-  if(!btn || !box) return;
-  if(!waiting.length){ heroBreakOpen = false; btn.style.display = "none"; box.style.display = "none"; return; }
-  btn.style.display = "";
-  $("heroMoreIco").textContent = heroBreakOpen ? "▴" : "▾";
-  $("heroMoreLbl").textContent = heroBreakOpen ? t("heroHide") : t("heroSee");
-  if(heroBreakOpen){
-    box.style.display = "";
-    box.innerHTML = waiting.map(i=>`<button class="hb-row" onclick="openDoc('${i.id}')">
-      <span class="hb-who">${esc(i.cust)}</span>
-      <span class="hb-sub">${esc(i.num)}${i.due? " · "+esc(i.due):""}</span>
-      <span class="hb-amt">${money(invBalance(i))}</span>
-    </button>`).join("");
-  } else box.style.display = "none";
+/* short human dates: "26 Dec", or "25 Jan 2027" when it's not this year */
+function fmtDate(iso){
+  if(!iso) return "";
+  const d = new Date(iso+"T00:00:00");
+  if(isNaN(d.getTime())) return iso;
+  const opt = d.getFullYear()===new Date().getFullYear()
+    ? {day:"numeric", month:"short"}
+    : {day:"numeric", month:"short", year:"numeric"};
+  return d.toLocaleDateString("en-GB", opt);
 }
 
 /* ---------- dashboard ---------- */
@@ -1656,9 +1623,10 @@ function renderDash(){
     if(inv.status==="paid" && (inv.paidDate||inv.date||"").slice(0,7)===m) paidM += tot;
   }
   $("heroOwed").textContent = money(out);
+  const waitingN = db.invoices.filter(i=>(statusOf(i)==="overdue"||statusOf(i)==="sent") && invBalance(i)>0.005).length;
   const hs = $("heroSub");
-  if(over > 0.005){ hs.textContent = t("overSome",{m:money(over)}); hs.style.color = "#7f1d1d"; }
-  else { hs.textContent = t("overNothing"); hs.style.color = ""; }
+  if(over > 0.005){ hs.textContent = t(waitingN===1?"subOver1":"subOverN",{n:waitingN,m:money(over)}); hs.style.color = "var(--red)"; }
+  else { hs.textContent = t(waitingN===1?"subOk1":"subOkN",{n:waitingN}); hs.style.color = ""; }
   $("stPaid").textContent = money(paidM);
 
   const tn = $("trialNote");
@@ -1675,7 +1643,6 @@ function renderDash(){
     .sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
   $("chaseList").innerHTML = waiting.length ? waiting.map(homeRowHTML).join("")
     : `<div class="empty"><div class="eic">🎉</div><b>${t("noChase")}</b>${t("noChaseP")}</div>`;
-  renderHeroBreak(waiting);
 
   /* recently paid */
   const paid = db.invoices.filter(i=>i.status==="paid")
@@ -1699,7 +1666,7 @@ function renderDash(){
 function homeRowHTML(inv){
   const st = statusOf(inv);
   const part = invPartPaid(inv);
-  const sub = esc(inv.num)+" · "+(inv.due? t("dueShort")+" "+esc(inv.due) : statusText(st))+(part? " · 💰":"");
+  const sub = esc(inv.num)+" · "+(inv.due? t("dueShort")+" "+fmtDate(inv.due) : statusText(st))+(part? " · 💰":"");
   return `<div class="inv hrow">
     <div class="who" onclick="openDoc('${inv.id}')"><b>${esc(inv.cust)||t("noCustomer")}</b><span>${sub}</span></div>
     <div class="amt">${money(invBalance(inv))}</div>
@@ -1711,7 +1678,7 @@ function homeRowHTML(inv){
 }
 function paidRowHTML(inv){
   return `<button class="inv" onclick="openDoc('${inv.id}')">
-    <div class="who"><b>${esc(inv.cust)||t("noCustomer")}</b><span>${esc(inv.num)} · ${t("stPaid")} · ${esc(inv.paidDate||inv.date||"")}</span></div>
+    <div class="who"><b>${esc(inv.cust)||t("noCustomer")}</b><span>${esc(inv.num)} · ${t("paidShort")} ${fmtDate(inv.paidDate||inv.date||"")}</span></div>
     <div class="amt" style="color:var(--green)">${money(invTotal(inv))}</div>
   </button>`;
 }
@@ -1911,7 +1878,7 @@ function tutSkip(){ tutFinish(); }
    then it hands over to the invoice coach on the real invoice editor. */
 function jiMaybeTour(){
   if(db.settings.biz || db.invoices.length || db.tourDone) return;
-  fillSettings(); go("account"); showTut("setup");
+  fillSettings(); go("settings"); showTut("setup");
 }
 function jiSetupFinish(){
   const biz = $("sBiz");
@@ -1923,7 +1890,7 @@ function jiSetupFinish(){
 function jiReplayTour(){
   db.tutSeen = false; db.tourDone = false; save();
   $("tutBar").style.display = "none";
-  fillSettings(); go("account"); showTut("setup");
+  fillSettings(); go("settings"); showTut("setup");
 }
 /* ---------- install app (PWA) ---------- */
 let _installPrompt = null;
@@ -1968,7 +1935,7 @@ function rowHTML(inv){
   const part = invPartPaid(inv);
   return `<button class="inv" onclick="openDoc('${inv.id}')">
     <div class="who"><b>${esc(inv.num)} · ${esc(inv.cust)||t("noCustomer")}</b>
-    <span>${esc(inv.date||"")}${inv.due? " · "+t("dueShort")+" "+esc(inv.due):""}${part? " · 💰 "+t("stPart"):""}</span></div>
+    <span>${esc(inv.date||"")}${inv.due? " · "+t("dueShort")+" "+fmtDate(inv.due):""}${part? " · 💰 "+t("stPart"):""}</span></div>
     <div class="amt">${money(invTotal(inv))}</div>
     <span class="pill ${st}">${statusText(st)}</span>
     <span class="chev">›</span>
@@ -2770,6 +2737,7 @@ function fillSettings(){
   const s=db.settings;
   $("sBiz").value=s.biz||""; $("sTrade").value=s.trade||""; $("sPhone").value=s.phone||"";
   $("sEmail").value=s.email||""; $("sAddr").value=s.addr||""; $("sSort").value=s.sortCode||""; $("sAcc").value=s.accountNo||"";
+  const sth = $("setTheme"); if(sth) sth.value = db.theme==="light" ? "light" : "dark";
   showLogoPrev();
 
   $("bizTag").textContent = s.biz || t("bizDefault");
@@ -2878,7 +2846,7 @@ function jiAccountState(u){
   if(u){
     if(gate && gate.style.display !== "none"){
       gate.style.display = "none";
-      if(!db.settings.biz){ fillSettings(); go("account"); toast(t("welcome")); jiMaybeTour(); }
+      if(!db.settings.biz){ fillSettings(); go("settings"); toast(t("welcome")); jiMaybeTour(); }
       else go("dash");
     }
   } else {
@@ -3074,10 +3042,10 @@ function openPrivacy(){ $("privacyModal").classList.add("on"); }
 function applyTheme(){
   const light = db.theme === "light";
   document.documentElement.classList.toggle("light", light);
-  $("themeBtn").textContent = light ? "🌙" : "☀️";
-  $("themeBtn").title = light ? "Switch to dark mode" : "Switch to light mode";
+  const tb = $("themeBtn");
+  if(tb){ tb.textContent = light ? "🌙" : "☀️"; tb.title = light ? "Switch to dark mode" : "Switch to light mode"; }
 }
-$("themeBtn").onclick = ()=>{ db.theme = db.theme==="light" ? "dark" : "light"; applyTheme(); try{ save(); }catch(e){} };
+function setTheme(v){ db.theme = v==="light" ? "light" : "dark"; applyTheme(); try{ save(); }catch(e){} }
 
 /* ---------- boot ---------- */
 applyTheme();
@@ -3098,10 +3066,10 @@ setInterval(checkPaywall, 60000); /* catches trial ending while the app is left 
 const wantTour = new URLSearchParams(location.search).get("tour") === "1";
 if(wantTour && !db.invoices.length){
   history.replaceState(null, "", location.pathname);
-  fillSettings(); go("account"); showTut("setup");
+  fillSettings(); go("settings"); showTut("setup");
 }
 else if(!db.settings.biz && !db.invoices.length && !db.tourDone){ jiMaybeTour(); }
-else if(!db.settings.biz){ fillSettings(); go("account"); toast(t("welcome")); }
+else if(!db.settings.biz){ fillSettings(); go("settings"); toast(t("welcome")); }
 else go("dash");
 </script>
 
