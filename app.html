@@ -423,10 +423,21 @@ addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
   }
   /* respect reduced motion everywhere */
   @media (prefers-reduced-motion:reduce){
-    .modal.on,.modal.on .modal-card,.toast,.view.on{animation:none}
+    .modal.on,.modal.on .modal-card,.toast,.view.on,.sideNudge.on{animation:none}
     .card:hover,.tile:hover,.inv:hover,.fab:hover,.hero-btn:hover{transform:none}
     *{transition-duration:.01ms !important}
   }
+  /* ---------- side nudge: signed-out "back up" card ---------- */
+  .sideNudge{position:fixed; right:18px; bottom:22px; z-index:150; width:308px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; box-shadow:0 18px 50px rgba(0,0,0,.55); display:none; text-align:left}
+  .sideNudge.on{display:block; animation:snIn .3s ease}
+  @keyframes snIn{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+  .sideNudge .snX{position:absolute; top:8px; right:8px; background:none; border:none; color:var(--muted); font-size:.95rem; line-height:1; cursor:pointer; padding:5px 7px; border-radius:8px}
+  .sideNudge .snX:hover{color:var(--text); background:var(--panel2)}
+  .sideNudge .snIco{width:38px; height:38px; border-radius:11px; background:rgba(255,176,32,.14); display:grid; place-items:center; font-size:1.15rem; margin-bottom:10px}
+  .sideNudge b{display:block; font-size:.95rem; margin-bottom:4px; letter-spacing:-.01em}
+  .sideNudge span{display:block; font-size:.8rem; color:var(--muted); line-height:1.5; margin-bottom:12px}
+  .sideNudge .snGo{width:100%}
+  @media (max-width:600px){ .sideNudge{left:14px; right:14px; width:auto; bottom:150px} }
 </style>
 </head>
 <body>
@@ -955,6 +966,14 @@ Questions about your data? Email support@jobinvoice.co.uk</div>
   </div>
 </div>
 
+<div id="loginSideNudge" class="sideNudge" role="dialog" aria-live="polite">
+  <button class="snX" onclick="jiSideNudgeHide()" aria-label="Close">✕</button>
+  <div class="snIco">☁️</div>
+  <b data-i18n="nudgeTitle">Back up your invoices</b>
+  <span data-i18n="nudgeBody">You're not signed in, so your invoices live only in this browser. Sign in free and they follow you to any device.</span>
+  <button class="btn primary snGo" onclick="jiSideNudgeGo()" data-i18n="accSignIn">Sign in</button>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.js"></script>
 <script>
@@ -1109,7 +1128,7 @@ en:{
   profitTitle:"Expenses & profit", pfIncome:"Paid income", pfExpenses:"Expenses", pfProfit:"Profit",
   addExp:"+ Add expense", noExp:"No expenses yet — add materials or fuel costs to see your true profit.",
   expTitle:"Add expense", expDesc:"What was it for?", expCost:"Cost", costMonth:"This month", costAll:"All time", expView:"All costs →", expSaved:"Expense saved ✓", expDelQ:"Delete this expense?", expBad:"Enter a valid amount.", delExp:"Delete expense", expReceipt:"Receipt photo (optional)", expReceiptBtn:"Take photo or choose", expReceiptClear:"Remove", rcptTitle:"Receipt", rcptDownload:"Download", expRcptBad:"Sorry — couldn't read that photo.", expFull:"Storage is full — remove some older receipt photos.", installTitle:"📲 Install app", installBtn:"Install JobInvoice", installHint:"Put JobInvoice on your phone's home screen — it opens like a normal app, works offline, and your invoices stay with you.", installTitle2:"Install JobInvoice", installIos:"iPhone / iPad:", installStep1:"1. Tap the Share button (□ with an up arrow) in Safari's bar.", installStep2:"2. Scroll down and tap “Add to Home Screen”.", installStep3:"3. Tap “Add” — done!", installAnd:"Android / computer:", installAndSteps:"Tap the menu (⋮) in your browser and choose “Install app” or “Add to Home screen”.", installed:"App installed ✓", creditLine:"Made with JobInvoice — invoicing made simple · jobinvoice.co.uk", oeLine:"E. & O.E. — errors and omissions excepted. If you spot a mistake on this invoice, please let us know and we'll correct it promptly.", heroSee:"See which invoices", heroHide:"Hide",
-  account:"Account & cloud backup", accEmail:"Email", accPass:"Password",
+  account:"Account & cloud backup", accEmail:"Email", accPass:"Password", nudgeTitle:"Back up your invoices", nudgeBody:"You're not signed in, so your invoices live only in this browser. Sign in free and they follow you to any device.",
   accSignIn:"Sign in", accSignUp:"Create account", accSignOut:"Sign out", accSyncNow:"⟳ Sync now",
   accForgot:"Forgot password?", accSent:"Password reset email sent ✓",
   accHint:"Create an account to back up your invoices automatically — they'll be there if you change phone/PC or clear your browser.",
@@ -1213,7 +1232,7 @@ uk:{
   profitTitle:"Витрати та прибуток", pfIncome:"Оплачені надходження", pfExpenses:"Витрати", pfProfit:"Прибуток",
   addExp:"+ Додати витрату", noExp:"Витрат поки немає — додайте матеріали чи пальне, щоб бачити справжній прибуток.",
   expTitle:"Додати витрату", expDesc:"На що?", expCost:"Вартість", costMonth:"Цього місяця", costAll:"За весь час", expView:"Усі витрати →", expSaved:"Витрату збережено ✓", expDelQ:"Видалити цю витрату?", expBad:"Введіть правильну суму.", delExp:"Видалити витрату", expReceipt:"Фото чека (необов'язково)", expReceiptBtn:"Зробити фото або вибрати", expReceiptClear:"Прибрати", rcptTitle:"Чек", rcptDownload:"Завантажити", expRcptBad:"Вибачте — не вдалося прочитати це фото.", expFull:"Сховище заповнене — видаліть старіші фото чеків.", installTitle:"📲 Встановити застосунок", installBtn:"Встановити JobInvoice", installHint:"Поставте JobInvoice на головний екран телефона — він відкривається як звичайний застосунок, працює без інтернету, і ваші рахунки завжди з вами.", installTitle2:"Встановити JobInvoice", installIos:"iPhone / iPad:", installStep1:"1. Торкніться кнопки Поділитися (□ зі стрілкою вгору) у Safari.", installStep2:"2. Прокрутіть вниз і торкніться «На початковий екран».", installStep3:"3. Торкніться «Додати» — готово!", installAnd:"Android / комп'ютер:", installAndSteps:"Торкніться меню (⋮) у браузері та виберіть «Встановити застосунок» або «Додати на головний екран».", installed:"Застосунок встановлено ✓", creditLine:"Створено в JobInvoice — безкоштовні рахунки для британських майстрів · jobinvoice.co.uk", oeLine:"E. & O.E. — помилки та неточності застережені. Якщо помітите помилку в рахунку, повідомте нас — виправимо якнайшвидше.", heroSee:"Які це рахунки", heroHide:"Сховати",
-  account:"Акаунт та хмарна копія", accEmail:"Email", accPass:"Пароль",
+  account:"Акаунт та хмарна копія", accEmail:"Email", accPass:"Пароль", nudgeTitle:"Збережіть рахунки в хмарі", nudgeBody:"Ви не увійшли, тому рахунки зберігаються лише в цьому браузері. Увійдіть безкоштовно — і вони будуть з вами на будь-якому пристрої.",
   accSignIn:"Увійти", accSignUp:"Створити акаунт", accSignOut:"Вийти", accSyncNow:"⟳ Синхронізувати",
   accForgot:"Забули пароль?", accSent:"Лист для скидання пароля надіслано ✓",
   accHint:"Створіть акаунт, щоб рахунки зберігались автоматично в хмарі — вони залишаться, якщо зміните телефон/ПК або очистите браузер.",
@@ -1317,7 +1336,7 @@ pl:{
   profitTitle:"Wydatki i zysk", pfIncome:"Zapłacone przychody", pfExpenses:"Wydatki", pfProfit:"Zysk",
   addExp:"+ Dodaj wydatek", noExp:"Brak wydatków — dodaj koszty materiałów lub paliwa, aby zobaczyć prawdziwy zysk.",
   expTitle:"Dodaj wydatek", expDesc:"Na co?", expCost:"Koszt", costMonth:"Ten miesiąc", costAll:"Wszystkie", expView:"Wszystkie wydatki →", expSaved:"Wydatek zapisany ✓", expDelQ:"Usunąć ten wydatek?", expBad:"Wpisz poprawną kwotę.", delExp:"Usuń wydatek", expReceipt:"Zdjęcie paragonu (opcjonalnie)", expReceiptBtn:"Zrób zdjęcie lub wybierz", expReceiptClear:"Usuń", rcptTitle:"Paragon", rcptDownload:"Pobierz", expRcptBad:"Niestety — nie udało się odczytać tego zdjęcia.", expFull:"Pamięć jest pełna — usuń starsze zdjęcia paragonów.", installTitle:"📲 Zainstaluj aplikację", installBtn:"Zainstaluj JobInvoice", installHint:"Umieść JobInvoice na ekranie głównym telefonu — otwiera się jak normalna aplikacja, działa bez internetu, a Twoje faktury zawsze są z Tobą.", installTitle2:"Zainstaluj JobInvoice", installIos:"iPhone / iPad:", installStep1:"1. Dotknij przycisku Udostępnij (□ ze strzałką w górę) na pasku Safari.", installStep2:"2. Przewiń w dół i dotknij „Do ekranu początkowego”.", installStep3:"3. Dotknij „Dodaj” — gotowe!", installAnd:"Android / komputer:", installAndSteps:"Dotknij menu (⋮) w przeglądarce i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.", installed:"Aplikacja zainstalowana ✓", creditLine:"Stworzone w JobInvoice — darmowe faktury dla brytyjskich rzemieślników · jobinvoice.co.uk", oeLine:"E. & O.E. — zastrzeżono błędy i przeoczenia. Jeśli zauważysz błąd na tej fakturze, daj nam znać — poprawimy go niezwłocznie.", heroSee:"Które faktury", heroHide:"Ukryj",
-  account:"Konto i kopia w chmurze", accEmail:"E-mail", accPass:"Hasło",
+  account:"Konto i kopia w chmurze", accEmail:"E-mail", accPass:"Hasło", nudgeTitle:"Zrób kopię zapasową faktur", nudgeBody:"Nie jesteś zalogowany, więc faktury są tylko w tej przeglądarce. Zaloguj się za darmo — będą z Tobą na każdym urządzeniu.",
   accSignIn:"Zaloguj się", accSignUp:"Utwórz konto", accSignOut:"Wyloguj", accSyncNow:"⟳ Syncronizuj",
   accForgot:"Nie pamiętasz hasła?", accSent:"Wysłano e-mail z resetem hasła ✓",
   accHint:"Utwórz konto, aby faktury zapisywały się automatycznie w chmurze — zostaną na miejscu po zmianie telefonu/PC lub wyczyszczeniu przeglądarki.",
@@ -2838,7 +2857,7 @@ function jiAccountState(u){
     p.style.display = "";
     $("accForm").style.display = u ? "none" : "";
     $("accSigned").style.display = u ? "" : "none";
-    if(u){ $("accWho").textContent = u.email || ""; $("accSync").textContent = ""; }
+    if(u){ $("accWho").textContent = u.email || ""; $("accSync").textContent = ""; const sn=$("loginSideNudge"); if(sn) sn.classList.remove("on"); }
   }
   /* login gate: only used when the cloud module is available */
   if(!window.JICloud) return;
@@ -2957,6 +2976,24 @@ function jiBackupNudge(){
 }
 function jiNudgeClose(){ const d = $("jiNudge"); if(d) d.remove(); }
 function jiNudgeBackup(){ jiNudgeClose(); const g = $("loginGate"); if(g) g.style.display = ""; }
+/* ---------- side nudge: gentle "sign in to back up" card for signed-out visitors ---------- */
+function jiSideNudgeHide(){
+  const n = $("loginSideNudge"); if(n) n.classList.remove("on");
+  try{ localStorage.setItem("jiNudgeDay", today()); }catch(e){}
+}
+function jiSideNudgeGo(){
+  jiSideNudgeHide();
+  const g = $("loginGate"); if(g) g.style.display = "";
+}
+function jiSideNudgeMaybe(){
+  const n = $("loginSideNudge"); if(!n || n.classList.contains("on")) return;
+  try{ if(!window.JICloud || JICloud.signedIn()) return; }catch(e){ return; }
+  const g = $("loginGate"); if(g && g.style.display !== "none") return;
+  if($("jiNudge")) return; /* the full-screen backup nudge is already up */
+  let day = ""; try{ day = localStorage.getItem("jiNudgeDay") || ""; }catch(e){}
+  if(day === today()) return;
+  n.classList.add("on");
+}
 /* ---------- login polish: eye toggle, caps lock, offline hint ---------- */
 function jiEye(id, btn){
   const el = $(id);
@@ -3060,6 +3097,7 @@ checkPaidToken();
 try{ save(); }catch(e){}          /* persists trialStart on first ever visit */
 if(ANNUAL_URL){ const ab = $("payBtnAnnual"); if(ab){ ab.href = ANNUAL_URL; ab.style.display = "block"; } }
 checkPaywall();
+setTimeout(jiSideNudgeMaybe, 1800);
 setInterval(checkPaywall, 60000); /* catches trial ending while the app is left open */
 /* Landing "Start"/"Open the app" buttons pass ?tour=1: force the guided
    walkthrough (details -> first invoice) even if details were filled before */
