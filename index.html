@@ -119,15 +119,14 @@
   .tstep p{margin:0;color:var(--mut);font-size:14px}
 
   /* under the tour: quotes, VAT, offline */
-  .subband{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin-top:34px}
+  .subband{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px}
   @media(max-width:900px){.subband{grid-template-columns:1fr}}
   .sbc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:transform .3s var(--ease),border-color .3s}
   .sbc:hover{transform:translateY(-3px);border-color:rgba(255,176,32,.45)}
   .sbc h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:15.5px}
   .sbc h3 .ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.25);color:var(--acc);flex:none}
   .sbc h3 .ic svg{width:15px;height:15px}
-  .sbc .q{margin:0 0 4px;color:var(--ink);font-size:14.5px;line-height:1.55}
-  .sbc .qwho{display:block;margin:0 0 14px;color:var(--mut);font-size:12.5px}
+
   .vatrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--mut);font-size:14px}
   .vatrow:last-of-type{border-bottom:0}
   .vatrow b{color:var(--ink);font-weight:600}
@@ -261,18 +260,13 @@
 
     <div class="subband">
       <div class="sbc rv">
-        <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>What people say</h3>
-        <p class="q">"Sent the invoice from the van at five. Paid before dinner."</p><span class="qwho">Tom W. — plumber</span>
-        <p class="q">"The VAT quarter used to eat a Sunday. Now it's one glance."</p><span class="qwho">P. Shah — electrician</span>
-      </div>
-      <div class="sbc rv d1">
         <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9 7.5h6M9 11.5h6M9 15.5h4"/></svg></span>VAT, done properly</h3>
         <div class="vatrow"><span>Net</span><b>£660.00</b></div>
         <div class="vatrow"><span>VAT (20%)</span><b>£132.00</b></div>
         <div class="vatrow tot"><span>Total</span><b>£792.00</b></div>
         <p class="fine">Recalculates as you type — deposits and partial payments included.</p>
       </div>
-      <div class="sbc rv d2">
+      <div class="sbc rv d1">
         <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.4 8.3"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/></svg></span>Works where you work</h3>
         <p class="fine" style="margin:0">No signal in a basement flat? It all saves on your phone and syncs when you're back online.</p>
         <p class="fine">Installs to your home screen like a real app — no app-store queue.</p>
